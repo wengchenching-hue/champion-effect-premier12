@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冠軍效應有多長？簡報</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center}
+#stage>section{width:1920px;height:1080px;box-sizing:border-box;position:absolute;inset:0;display:none}
+#stage>section.on{display:flex}
+x-shape{display:block} x-shape[kind=arrow-right]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+#pg{position:fixed;right:16px;bottom:12px;color:#999;font:14px sans-serif}
+:root {
+  --ink: #14213D;
+  --paper: #F6F4EF;
+  --paper2: #EAE5DA;
+  --red: #C8102E;
+  --body: #4A5568;
+  --muted-dark: #BFC8D6;
+}
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans TC', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+section.dark { background: var(--ink); color: var(--paper); }
+section.accent { background: var(--red); color: #FFF8F0; }
+section.footer { padding: 128px 128px 160px; }
+
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 4px; color: var(--red); margin: 0 0 24px; }
+.dark .eyebrow { color: #FF8A9A; }
+.accent .eyebrow { color: #FFE3E6; }
+
+h1 { font-size: 160px; font-weight: 900; line-height: 1.1; margin: 0 0 40px; }
+h2 { font-size: 72px; font-weight: 900; line-height: 1.15; margin: 0 0 48px; }
+h3 { font-size: 32px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
+p { margin: 0; }
+.lead { font-size: 32px; line-height: 1.6; color: var(--body); }
+.dark .lead { color: var(--muted-dark); }
+.small { font-size: 24px; line-height: 1.6; color: var(--body); }
+.dark .small { color: var(--muted-dark); }
+
+.cover { justify-content: flex-end; }
+.cover .byline { font-size: 24px; color: var(--muted-dark); margin-top: 56px; }
+
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: var(--paper2); border-radius: 16px; padding: 40px; }
+.card p { font-size: 24px; line-height: 1.6; color: var(--body); }
+.dark .card { background: #22304F; }
+.dark .card p { color: var(--muted-dark); }
+.card .tag { font-size: 24px; font-weight: 700; color: var(--red); margin-bottom: 12px; }
+.dark .card .tag { color: #FF8A9A; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+.statement { font-size: 120px; font-weight: 900; line-height: 1.25; margin: 0; }
+.spacer { flex: 1; }
+
+.stats { display: flex; align-items: flex-start; gap: 24px; }
+.stat { flex: 1; }
+.stat .label { font-size: 32px; font-weight: 700; color: var(--body); margin-bottom: 8px; }
+.dark .stat .label { color: var(--muted-dark); }
+.num { font-family: 'Oswald', Arial, sans-serif; font-size: 160px; font-weight: 700; line-height: 1.05; color: var(--ink); }
+.num.hot { color: var(--red); }
+.dark .num { color: var(--paper); }
+.card .num { font-size: 120px; line-height: 1.05; color: var(--ink); margin-bottom: 16px; }
+.card .num.hot { color: var(--red); }
+.card .num .unit { font-size: 44px; }
+.unit { font-size: 44px; font-weight: 700; margin-left: 8px; }
+.stat .note { font-size: 24px; line-height: 1.5; color: var(--body); margin-top: 8px; }
+.dark .stat .note { color: var(--muted-dark); }
+.arrow { width: 72px; height: 40px; margin-top: 120px; }
+
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #6B7280; }
+.dark .source { color: var(--muted-dark); }
+
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar-row { display: flex; align-items: center; gap: 24px; }
+.bar-name { width: 160px; font-size: 32px; font-weight: 700; text-align: right; }
+.bar { height: 36px; background: var(--ink); border-radius: 4px; }
+.bar.hot { background: var(--red); }
+.bar-val { font-family: 'Oswald', Arial, sans-serif; font-size: 32px; font-weight: 500; }
+
+table { border-collapse: collapse; width: 100%; }
+th { font-size: 24px; font-weight: 700; color: var(--body); text-align: left; padding: 16px 20px; border-bottom: 3px solid var(--ink); }
+td { font-size: 32px; padding: 20px; border-bottom: 1px solid #CFC8B8; vertical-align: top; }
+td.date { font-family: 'Oswald', Arial, sans-serif; font-weight: 500; white-space: nowrap; }
+td.val { font-weight: 700; color: var(--red); white-space: nowrap; }
+
+.legend { display: flex; gap: 48px; font-size: 24px; margin-top: 16px; color: var(--body); }
+.legend .key { display: inline-block; width: 40px; height: 6px; vertical-align: middle; margin-right: 12px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.rise { animation: rise .6s ease-out both; }
+.d1 { animation-delay: .15s; }
+.d2 { animation-delay: .3s; }
+.d3 { animation-delay: .45s; }
+.d4 { animation-delay: .6s; }
+@keyframes grow { from { transform: scaleX(0); } }
+.bar { transform-origin: left center; animation: grow .8s ease-out both; }
+</style></head><body><div id="stage"><section id="cover" class="dark cover">
+<p class="eyebrow">2024 世界棒球 12 強賽・中華隊奪冠後兩年追蹤</p>
+<h1>冠軍效應<br>有多長？</h1>
+<p class="lead">用全隊 29 人的維基百科瀏覽量，看熱度多快退燒、退到哪裡、什麼讓它回來</p>
+<p class="byline">資料期間 2024-05 ～ 2026-11　・　2026 年 12 月</p>
+
+</section>
+<section id="question">
+<p class="eyebrow">問題</p>
+<h2>奪冠那天，全台灣都在查他們。<br>兩年後呢？</h2>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card rise d1"><p class="tag">01</p><h3>多快退燒？</h3><p>熱度從最高點掉一半，要幾天？</p></div>
+<div class="card rise d2"><p class="tag">02</p><h3>退到哪裡？</h3><p>一年後，還比奪冠前熱嗎？</p></div>
+<div class="card rise d3"><p class="tag">03</p><h3>什麼讓熱度回來？</h3><p>中間又衝上來的時候，發生了什麼事？</p></div>
+</div>
+
+</section>
+<section id="method" class="footer">
+<p class="eyebrow">方法</p>
+<h2>怎麼量：把每個人跟「自己的平常」比</h2>
+<div class="grid2">
+<div class="card rise d1"><p class="tag">資料</p><h3>維基百科每日瀏覽量</h3><p>中文維基，2024-05 ～ 2026-11。全隊 29 人：28 名正選球員＋總教練曾豪駒。</p></div>
+<div class="card rise d2"><p class="tag">平常</p><h3>奪冠前 1～3 個月</h3><p>每個人奪冠前 90～30 天的每日瀏覽量中位數，當作他的「平常」。</p></div>
+<div class="card rise d3"><p class="tag">倍數</p><h3>「3 倍」是什麼意思？</h3><p>每天查他的人，是奪冠前平常的 3 倍。這樣冷門和熱門球員才能放在一起比。</p></div>
+<div class="card rise d4"><p class="tag">三個時間點</p><h3>最高峰、一個月後、半年～一年後</h3><p>「一般」指的是全隊 29 人的中位數。</p></div>
+</div>
+<p class="source">資料來源：Wikimedia Pageviews API（使用者流量）；名單依維基「2024年世界棒球12強賽中華台北代表隊」</p>
+
+</section>
+<section id="verdict" class="accent" data-transition="fade">
+<p class="eyebrow">一句話結論</p>
+<div class="spacer"></div>
+<p class="statement rise">爆得快、退得也快，<br>但沒有退回原點。</p>
+<div class="spacer"></div>
+
+</section>
+<section id="numbers" class="footer">
+<p class="eyebrow">全隊 29 人的中位數</p>
+<h2>三個時間點，三個數字</h2>
+<div class="spacer"></div>
+<div class="stats">
+<div class="stat rise d1"><p class="label">最高峰那天</p><p class="num hot">497<span class="unit">倍</span></p><p class="note">奪冠當天或隔天</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C8102E"></x-shape>
+<div class="stat rise d2"><p class="label">一個月後</p><p class="num">3.8<span class="unit">倍</span></p><p class="note">掉了超過 99%</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C8102E"></x-shape>
+<div class="stat rise d3"><p class="label">半年～一年後</p><p class="num">1.8<span class="unit">倍</span></p><p class="note">仍比奪冠前熱</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead rise d4"><b>29 人中有 23 人</b>一年後仍比奪冠前更受關注，其中 10 人在 2 倍以上。</p>
+<p class="source">倍數 = 每日瀏覽量 ÷ 奪冠前平常；一個月後取第 23～37 天、半年～一年後取第 180～365 天的中位數</p>
+
+</section>
+<section id="curve">
+<p class="eyebrow">兩年熱度曲線（7 天平均）</p>
+<h2>球員的熱度，比「比賽本身」留得久</h2>
+<svg viewBox="0 0 1664 600" width="1554" height="560" aria-label="折線圖：2024 年 5 月到 2026 年 11 月，球員中位數的熱度在奪冠時衝到平常的一百多倍，之後快速下降，2025 年 2 月資格賽、2026 年 3 月經典賽再度上升，2026 年底回到平常以下；賽事頁面在奪冠後一年降到平常的 0.5 倍左右。">
+<rect x="0" y="0" width="1664" height="560" fill="#FBFAF6"/>
+<line x1="0" y1="140" x2="1664" y2="140" stroke="#CFC8B8" stroke-width="1"/><text x="6" y="132" font-size="24" fill="#6B7280">100 倍</text><line x1="0" y1="280" x2="1664" y2="280" stroke="#CFC8B8" stroke-width="1"/><text x="6" y="272" font-size="24" fill="#6B7280">10 倍</text><line x1="0" y1="420" x2="1664" y2="420" stroke="#CFC8B8" stroke-width="1"/><text x="6" y="412" font-size="24" fill="#6B7280">1 倍（平常）</text><line x1="329" y1="40" x2="329" y2="560" stroke="#C8102E" stroke-width="2" stroke-dasharray="6 6"/><text x="339" y="32" font-size="24" font-weight="700" fill="#C8102E">12 強奪冠</text><line x1="499" y1="40" x2="499" y2="560" stroke="#C8102E" stroke-width="2" stroke-dasharray="6 6"/><text x="509" y="32" font-size="24" font-weight="700" fill="#C8102E">資格賽晉級</text><line x1="1187" y1="40" x2="1187" y2="560" stroke="#C8102E" stroke-width="2" stroke-dasharray="6 6"/><text x="1197" y="32" font-size="24" font-weight="700" fill="#C8102E">經典賽</text><line x1="1558" y1="40" x2="1558" y2="560" stroke="#C8102E" stroke-width="2" stroke-dasharray="6 6"/><text x="1568" y="32" font-size="24" font-weight="700" fill="#C8102E">亞運銅牌</text>
+<polyline points="5,451 11,475 16,479 22,489 27,482 33,477 38,483 44,493 49,498 55,507 60,507 66,497 71,492 77,494 82,491 88,484 93,451 99,432 104,436 110,460 115,461 121,461 126,465 132,468 137,448 143,438 148,445 154,447 159,451 165,460 170,465 176,445 181,434 187,425 192,424 197,422 203,415 208,410 214,383 219,381 225,403 230,382 236,367 241,368 247,381 252,421 258,443 263,445 269,446 274,434 280,416 285,359 291,342 296,331 302,271 307,158 313,105 318,110 324,96 329,98 335,130 340,245 346,294 351,328 357,347 362,359 368,365 373,358 379,354 384,361 389,384 395,385 400,385 406,395 411,402 417,406 422,408 428,408 433,406 439,395 444,355 450,340 455,359 461,385 466,412 472,416 477,413 483,407 488,348 494,309 499,303 505,320 510,358 516,367 521,377 527,391 532,397 538,396 543,415 549,446 554,461 560,463 565,462 571,459 576,458 581,459 587,461 592,464 598,464 603,457 609,457 614,462 620,465 625,467 631,465 636,452 642,452 647,462 653,470 658,472 664,474 669,472 675,469 680,466 686,467 691,469 697,468 702,469 708,469 713,468 719,469 724,479 730,481 735,481 741,481 746,478 752,477 757,478 763,472 768,463 773,461 779,459 784,453 790,453 795,459 801,468 806,470 812,470 817,471 823,453 828,448 834,454 839,455 845,459 850,454 856,449 861,454 867,458 872,460 878,464 883,462 889,460 894,472 900,489 905,480 911,464 916,461 922,471 927,477 933,478 938,476 944,465 949,460 955,455 960,449 965,433 971,383 976,364 982,365 987,403 993,397 998,405 1004,437 1009,469 1015,480 1020,488 1026,484 1031,481 1037,484 1042,491 1048,494 1053,489 1059,477 1064,454 1070,441 1075,447 1081,457 1086,452 1092,447 1097,447 1103,460 1108,462 1114,464 1119,467 1125,463 1130,445 1136,440 1141,456 1147,393 1152,349 1157,350 1163,430 1168,413 1174,380 1179,300 1185,266 1190,283 1196,333 1201,361 1207,401 1212,455 1218,475 1223,493 1229,501 1234,497 1240,499 1245,509 1251,519 1256,526 1262,529 1267,530 1273,536 1278,534 1284,535 1289,536 1295,537 1300,541 1306,545 1311,539 1317,537 1322,536 1328,541 1333,545 1339,544 1344,539 1349,524 1355,515 1360,517 1366,521 1371,526 1377,530 1382,526 1388,525 1393,525 1399,528 1404,530 1410,531 1415,526 1421,522 1426,520 1432,520 1437,523 1443,533 1448,541 1454,547 1459,548 1465,545 1470,506 1476,487 1481,465 1487,492 1492,524 1498,541 1503,543 1509,544 1514,545 1520,531 1525,529 1531,530 1536,537 1541,532 1547,531 1552,509 1558,510 1563,514 1569,539 1574,535 1580,527 1585,535 1591,554 1596,559 1602,552 1607,538 1613,535 1618,534 1624,539 1629,547 1635,549 1640,529 1646,515 1651,517 1657,526" fill="none" stroke="#8A93A3" stroke-width="3"/>
+<polyline points="5,433 11,432 16,432 22,426 27,416 33,415 38,418 44,416 49,414 55,411 60,416 66,429 71,428 77,427 82,426 88,416 93,404 99,398 104,404 110,420 115,428 121,432 126,432 132,440 137,435 143,433 148,427 154,422 159,420 165,419 170,423 176,427 181,432 187,429 192,433 197,430 203,428 208,421 214,416 219,405 225,404 230,410 236,408 241,392 247,389 252,413 258,421 263,423 269,412 274,402 280,401 285,379 291,370 296,375 302,394 307,279 313,206 318,195 324,153 329,125 335,127 340,195 346,241 351,280 357,296 362,307 368,318 373,318 379,319 384,329 389,349 395,342 400,346 406,351 411,367 417,377 422,383 428,385 433,381 439,368 444,355 450,345 455,349 461,368 466,394 472,398 477,393 483,389 488,372 494,342 499,318 505,320 510,348 516,365 521,378 527,386 532,389 538,393 543,389 549,389 554,389 560,390 565,372 571,362 576,364 581,366 587,365 592,371 598,372 603,371 609,368 614,370 620,372 625,371 631,373 636,371 642,371 647,375 653,384 658,383 664,378 669,376 675,375 680,377 686,378 691,378 697,375 702,374 708,375 713,374 719,382 724,383 730,383 735,393 741,397 746,398 752,398 757,392 763,367 768,359 773,376 779,382 784,371 790,366 795,365 801,375 806,380 812,382 817,383 823,385 828,384 834,375 839,366 845,368 850,367 856,367 861,374 867,377 872,376 878,379 883,390 889,391 894,390 900,396 905,397 911,396 916,393 922,394 927,401 933,406 938,409 944,389 949,384 955,402 960,408 965,412 971,412 976,410 982,404 987,405 993,400 998,396 1004,401 1009,411 1015,424 1020,426 1026,421 1031,414 1037,416 1042,424 1048,423 1053,424 1059,427 1064,417 1070,404 1075,406 1081,406 1086,398 1092,393 1097,395 1103,410 1108,422 1114,421 1119,417 1125,415 1130,400 1136,404 1141,419 1147,417 1152,400 1157,394 1163,410 1168,399 1174,380 1179,338 1185,292 1190,294 1196,335 1201,363 1207,386 1212,391 1218,395 1223,390 1229,380 1234,379 1240,389 1245,393 1251,401 1256,400 1262,398 1267,402 1273,407 1278,398 1284,388 1289,390 1295,389 1300,394 1306,401 1311,405 1317,408 1322,411 1328,410 1333,409 1339,410 1344,406 1349,404 1355,408 1360,412 1366,415 1371,418 1377,412 1382,419 1388,426 1393,425 1399,422 1404,423 1410,428 1415,433 1421,432 1426,413 1432,409 1437,413 1443,416 1448,417 1454,421 1459,425 1465,428 1470,427 1476,422 1481,424 1487,426 1492,422 1498,420 1503,410 1509,411 1514,417 1520,408 1525,406 1531,411 1536,418 1541,415 1547,420 1552,420 1558,411 1563,411 1569,418 1574,422 1580,424 1585,425 1591,428 1596,432 1602,432 1607,413 1613,411 1618,422 1624,438 1629,443 1635,451 1640,449 1646,453 1651,461 1657,471" fill="none" stroke="#14213D" stroke-width="5" stroke-linejoin="round"/>
+<text x="0" y="596" font-size="24" fill="#6B7280" text-anchor="start">2024-05</text><text x="329" y="596" font-size="24" fill="#6B7280" text-anchor="middle">2024-11</text><text x="658" y="596" font-size="24" fill="#6B7280" text-anchor="middle">2025-05</text><text x="987" y="596" font-size="24" fill="#6B7280" text-anchor="middle">2025-11</text><text x="1316" y="596" font-size="24" fill="#6B7280" text-anchor="middle">2026-05</text><text x="1664" y="596" font-size="24" fill="#6B7280" text-anchor="end">2026-11</text>
+</svg>
+<div class="legend"><span><span class="key" style="background:#14213D"></span>球員中位數（29 人）</span><span><span class="key" style="background:#8A93A3"></span>「12 強賽」賽事頁面</span><span>縱軸每一格是 10 倍</span></div>
+
+</section>
+<section id="speed" class="dark">
+<p class="eyebrow">問題一：多快退燒？</p>
+<h2>一兩天就少一半，一個月掉了 99%</h2>
+<div class="spacer"></div>
+<div class="stats">
+<div class="stat rise d1"><p class="label">熱度掉一半要</p><p class="num">1.7<span class="unit">天</span></p><p class="note">全隊半衰期中位數（25 人擬合良好；全部在 1～7 天）</p></div>
+<div class="stat rise d2"><p class="label">一個月內掉掉</p><p class="num">99<span class="unit">%</span></p><p class="note">從最高峰 497 倍到一個月後 3.8 倍</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead rise d3">奪冠時湧進來的多半是「看熱鬧的人」：查完這是誰，好奇心滿足就不會再來。這是所有爆紅事件的共同模式，不是 12 強特有的。</p>
+
+</section>
+<section id="stayers" class="footer">
+<p class="eyebrow">問題二：退到哪裡？</p>
+<h2>誰留下來了？半年～一年後的熱度</h2>
+<div class="bars">
+<div class="bar-row"><p class="bar-name">林家正</p><div class="bar hot" style="width:1100px"></div><p class="bar-val">7.2 倍</p></div>
+<div class="bar-row"><p class="bar-name">莊昕諺</p><div class="bar" style="width:591px"></div><p class="bar-val">3.9 倍</p></div>
+<div class="bar-row"><p class="bar-name">黃恩賜</p><div class="bar" style="width:587px"></div><p class="bar-val">3.8 倍</p></div>
+<div class="bar-row"><p class="bar-name">陳傑憲</p><div class="bar" style="width:407px"></div><p class="bar-val">2.7 倍</p></div>
+<div class="bar-row"><p class="bar-name">林昱珉</p><div class="bar" style="width:395px"></div><p class="bar-val">2.6 倍</p></div>
+<div class="bar-row"><p class="bar-name">黃子鵬</p><div class="bar" style="width:386px"></div><p class="bar-val">2.5 倍</p></div>
+<div class="bar-row"><p class="bar-name">林安可</p><div class="bar" style="width:342px"></div><p class="bar-val">2.2 倍</p></div>
+<div class="bar-row"><p class="bar-name">郭俊麟</p><div class="bar" style="width:331px"></div><p class="bar-val">2.2 倍</p></div>
+<div class="bar-row"><p class="bar-name">曾豪駒</p><div class="bar" style="width:319px"></div><p class="bar-val">2.1 倍</p></div>
+<div class="bar-row"><p class="bar-name">張政禹</p><div class="bar" style="width:306px"></div><p class="bar-val">2.0 倍</p></div>
+</div>
+<p class="source">前 10 名（全隊 29 人）。最低：邱智呈 0.6 倍、吳俊偉 0.7 倍、曾頌恩 0.9 倍，比奪冠前還冷。</p>
+
+</section>
+<section id="linjiazheng" class="dark">
+<p class="eyebrow">案例：最大贏家</p>
+<h2>林家正：每天 17 人查，到一年後每天約 120 人</h2>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card rise d1"><p class="tag">奪冠前</p><h3>每天約 17 人</h3><p>旅美小聯盟捕手，國內知名度不高。</p></div>
+<div class="card rise d2"><p class="tag">2024-11-25</p><h3>單日 103,778 人次</h3><p>奪冠隔天，是平常的 6,105 倍，全隊最高。</p></div>
+<div class="card rise d3"><p class="tag">2025-02 ～ 07</p><h3>簽運動家、被釋出</h3><p>每一則新聞都讓熱度再衝一次。</p></div>
+<div class="card rise d4"><p class="tag">2026-03-12</p><h3>簽約日本火腿</h3><p>單日約 2.4 萬人次，奪冠以外他的最高點。</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead rise d4">奪冠讓他被看見；之後的旅外新聞，一次次把熱度補回來。</p>
+
+</section>
+<section id="whydrop">
+<p class="eyebrow">原因</p>
+<h2>為什麼會降？四個原因</h2>
+<div class="grid2">
+<div class="card rise d1"><p class="tag">1　看熱鬧的人</p><h3>查完就走</h3><p>平常不看棒球的人湧進來查「這是誰」，好奇心滿足就不會再來。</p></div>
+<div class="card rise d2"><p class="tag">2　休賽季</p><h3>12～2 月沒有比賽</h3><p>沒有比賽就沒有新話題，奪冠後兩個月是掉最兇的一段。</p></div>
+<div class="card rise d3"><p class="tag">3　比賽結束了</p><h3>比賽不會再有新聞</h3><p>賽事頁面沒有新內容，下一屆要等到 2027 年；球員卻還在打球。</p></div>
+<div class="card rise d4"><p class="tag">4　外部因素</p><h3>維基整體流量變少</h3><p>Wikimedia 表示 AI 搜尋摘要等原因讓真人瀏覽下滑；影響程度未量化。</p></div>
+</div>
+
+</section>
+<section id="comeback" class="footer">
+<p class="eyebrow">問題三：什麼讓熱度回來？</p>
+<h2>國家隊比賽是最有效的回溫器</h2>
+<table>
+<tr><th>日期</th><th>發生什麼事</th><th>熱度</th></tr>
+<tr><td class="date">2025-02-25</td><td>經典賽資格賽：附加賽 6:3 勝西班牙晉級</td><td class="val">球員中位數 5.3 倍</td></tr>
+<tr><td class="date">2026-03-08</td><td>東京經典賽：延長賽 5:4 勝韓國</td><td class="val">球員中位數 8.5 倍</td></tr>
+<tr><td class="date">2026-09-27</td><td>亞運銅牌戰：林昱珉 8 局 10 次三振</td><td class="val">林昱珉 119 倍</td></tr>
+<tr><td class="date">2025-02-11</td><td>林家正簽約 MLB 運動家</td><td class="val">林家正 264 倍</td></tr>
+<tr><td class="date">2025-10-27</td><td>樂天奪台灣大賽冠軍（曾豪駒任首席教練）</td><td class="val">曾豪駒 42 倍</td></tr>
+</table>
+<p class="source">前三列是國家隊比賽，後兩列是個人新聞。「球員中位數」為 29 人的 7 天平均；個人為單日值。圖上 30 個事件的出處見 reports/why.md</p>
+
+</section>
+<section id="people" class="dark">
+<p class="eyebrow">發現</p>
+<h2>留下來的是「人」，不是「比賽」</h2>
+<div class="spacer"></div>
+<div class="stats">
+<div class="stat rise d1"><p class="label">球員（29 人中位數）</p><p class="num">1.8<span class="unit">倍</span></p><p class="note">半年～一年後，仍比奪冠前熱</p></div>
+<div class="stat rise d2"><p class="label">「12 強賽」賽事頁面</p><p class="num">0.5<span class="unit">倍</span></p><p class="note">半年～一年後，比奪冠前還冷</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead rise d3">比賽結束就沒有新內容；球員繼續打球、轉隊、上新聞。冠軍留下的，是球員的知名度。</p>
+
+</section>
+<section id="twoyears" class="footer">
+<p class="eyebrow">回到題目</p>
+<h2>冠軍效應有多長？</h2>
+<div class="cards">
+<div class="card rise d1"><p class="tag">全民熱潮</p><p class="num hot">約 1<span class="unit">個月</span></p><p>一個月內掉了 99%。</p></div>
+<div class="card rise d2"><p class="tag">球員知名度</p><p class="num">約 1<span class="unit">年</span></p><p>一年後仍是平常的 1.8 倍，靠國家隊比賽和個人新聞續命。</p></div>
+<div class="card rise d3"><p class="tag">兩年後</p><p class="num">0.4<span class="unit">倍</span></p><p>2026 年 11 月球員中位數；前一年同期是 1.5 倍。</p></div>
+</div>
+<p class="source">兩年後低於平常，有一部分是季節：11 月是休賽季，「平常」是在 8～10 月球季中量的；維基整體流量下滑也有影響。</p>
+
+</section>
+<section id="limits">
+<p class="eyebrow">限制</p>
+<h2>這份分析看不到的地方</h2>
+<div class="grid2">
+<div class="card"><h3>維基 ≠ 全民關注</h3><p>瀏覽量只代表一部分網路關注，看不到電視、社群、進場人數。</p></div>
+<div class="card"><h3>冷門的人倍數會放大</h3><p>奪冠前每天只有個位數的人查，一點點增加就是好幾倍。</p></div>
+<div class="card"><h3>事件是解釋，不是因果</h3><p>高峰日期由程式找出，事件是人工查新聞配上的，可能漏掉同一天的其他新聞。</p></div>
+<div class="card"><h3>季節會影響比較</h3><p>「平常」在球季中量；休賽季的數字天生偏低。</p></div>
+</div>
+
+</section>
+<section id="end" class="dark cover">
+<p class="eyebrow">自己查查看</p>
+<h2>輸入任何球員或事件，<br>即時看熱度怎麼退燒</h2>
+<p class="lead">查詢網站：<a href="https://wengchenching-hue.github.io/champion-effect-premier12/" style="color:#FFFFFF">wengchenching-hue.github.io/champion-effect-premier12</a></p>
+<p class="lead">程式與資料：<a href="https://github.com/wengchenching-hue/champion-effect-premier12" style="color:#FFFFFF">github.com/wengchenching-hue/champion-effect-premier12</a></p>
+<p class="byline">資料來源：Wikimedia Pageviews API・名單依維基「2024年世界棒球12強賽中華台北代表隊」</p>
+
+</section>
+</div><div id="pg"></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],st=document.getElementById('stage'),pg=document.getElementById('pg');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));pg.textContent=`${i+1} / ${S.length}　← → 換頁`;history.replaceState(null,'','#'+(i+1));}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+addEventListener('click',e=>{if(e.target.closest('a'))return;show(e.clientX>innerWidth/2?i+1:i-1);});
+fit();show(i);
+</script></body></html>

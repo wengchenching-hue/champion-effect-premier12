@@ -5,6 +5,8 @@
 **🔎 線上查詢網站：https://wengchenching-hue.github.io/champion-effect-premier12/**
 （可輸入任何條目、語言與事件日即時查詢）
 
+**📊 簡報（15 張，← → 換頁）：https://wengchenching-hue.github.io/champion-effect-premier12/web/slides.html**
+
 ## 一句話結論
 **熱度爆得快、退得也快，但沒有退回原點。**
 12 強中華隊全體 29 人（28 名球員＋總教練）的維基頁面，奪冠當天一般被查了平常的 **497 倍**；一個月後只剩 **3.8 倍**；半年到一年後仍有 **1.8 倍**。29 人中有 23 人比奪冠前更受關注，其中 10 人在 2 倍以上。
