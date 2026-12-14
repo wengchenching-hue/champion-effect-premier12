@@ -63,7 +63,7 @@
 </header>
 <main>
   <form id="form" class="card">
-    <label>要查詢的條目（Wikipedia 標題，以逗號或換行分隔，最多 12 個）
+    <label>要查詢的條目（Wikipedia 標題，以逗號或換行分隔，最多 32 個）
       <textarea id="articles" rows="2">陳傑憲, 林家正, 林昱珉, 曾豪駒</textarea>
     </label>
     <div class="row">
@@ -75,7 +75,8 @@
       <button class="primary" id="go">查詢</button>
     </div>
     <div class="presets">快速選擇：
-      <button type="button" data-a="陳傑憲, 林家正, 林昱珉, 潘傑楷, 江坤宇, 吳念庭, 陳晨威, 古林睿煬, 曾豪駒" data-lang="zh" data-d0="2024-11-24">12 強全部球員</button>
+      <button type="button" data-a="江國豪, 陳冠宇, 林凱威, 張奕 (棒球運動員), 陳柏清, 吳俊偉, 黃恩賜 (1996年), 林昱珉, 陳冠偉, 王志煊, 黃子鵬, 莊昕諺, 郭俊麟, 吉力吉撈·鞏冠, 林家正, 戴培峰, 張政禹, 李凱威, 潘傑楷, 岳東華, 林立 (棒球員), 朱育賢, 江坤宇, 邱智呈, 陳傑憲, 曾頌恩, 林安可, 陳晨威, 曾豪駒" data-lang="zh" data-d0="2024-11-24">12 強全部 28 人＋總教練</button>
+      <button type="button" data-a="陳傑憲, 林家正, 林昱珉, 曾豪駒, 古林睿煬, 吳念庭" data-lang="zh" data-d0="2024-11-24">對照：退出名單的古林睿煬、未入選的吳念庭</button>
       <button type="button" data-a="2024年世界棒球12強賽, 中華台北棒球代表隊, 中華職業棒球大聯盟" data-lang="zh" data-d0="2024-11-24">賽事 / 國家隊 / 中職</button>
       <button type="button" data-a="陳傑憲, 林家正, 林昱珉" data-lang="ja" data-d0="2024-11-24">日本人也在看嗎？（日文維基）</button>
     </div>
@@ -131,6 +132,8 @@
 const DAY = 864e5;
 const COLORS = ["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf","#393b79","#ad494a"];
 const $ = id => document.getElementById(id);
+const color = i => COLORS[i] ?? `hsl(${(i * 137.5) % 360} 60% 42%)`;  // 超過 12 條線時用黃金角產生不重複的顏色
+const nameOf = a => a.replace(/\s*\(.+\)$/, "");  // 「張奕 (棒球運動員)」顯示成「張奕」
 const ymd = d => d.toISOString().slice(0, 10).replaceAll("-", "");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
@@ -237,7 +240,7 @@ function draw() {
   const sets = results.filter(r => r.m && r.m.base).map((r, i) => {
     const x = r.series.map(p => p.views / r.m.base);
     return {
-      label: r.article, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length],
+      label: nameOf(r.article), borderColor: color(i), backgroundColor: color(i),
       borderWidth: 1.6, pointRadius: 0, tension: 0,
       data: r.series.map((p, j) => ({
         x: Math.round((p.date - r.d0) / DAY),
@@ -276,7 +279,7 @@ function renderTable(lang) {
     const tr = document.createElement("tr");
     const name = document.createElement("td"), a = document.createElement("a");
     a.href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(r.article.replaceAll(" ", "_"))}`;
-    a.target = "_blank"; a.rel = "noopener"; a.textContent = r.article; name.append(a); tr.append(name);
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = nameOf(r.article); name.append(a); tr.append(name);
     if (r.error) { const c = td(r.error, "err"); c.colSpan = 8; tr.append(c); tb.append(tr); continue; }
     const m = r.m, okFit = m.r2 >= 0.7;
     tr.append(td(fmt(m.base, 0)), td(m.peakDate), td(fmt(m.peakViews, 0)),
@@ -304,7 +307,7 @@ function renderCards() {
   // 卡片依「半年～一年後」由高到低排，最能看出誰留下來
   for (const r of [...ok].sort((a, b) => (b.m.newBaseX || 0) - (a.m.newBaseX || 0))) {
     const c = document.createElement("div"); c.className = "pc";
-    const h = document.createElement("h3"); h.textContent = r.article;
+    const h = document.createElement("h3"); h.textContent = nameOf(r.article);
     const steps = document.createElement("div"); steps.className = "steps";
     for (const [k, v] of [["最高峰那天", r.m.peakX], ["一個月後", r.m.monthX], ["半年～一年後", r.m.newBaseX]]) {
       const s = document.createElement("span"); s.textContent = k;
@@ -317,7 +320,7 @@ function renderCards() {
   }
   for (const r of results.filter(r => r.error || (r.m && !r.m.base))) {
     const c = document.createElement("div"); c.className = "pc err";
-    c.textContent = `${r.article}：${r.error || "事件前幾乎沒人看，無法算倍數"}`;
+    c.textContent = `${nameOf(r.article)}：${r.error || "事件前幾乎沒人看，無法算倍數"}`;
     box.append(c);
   }
   const lead = $("lead");
@@ -345,7 +348,7 @@ function downloadCsv() {
 
 async function run(e) {
   e?.preventDefault();
-  const articles = [...new Set($("articles").value.split(/[,，\n]/).map(s => s.trim()).filter(Boolean))].slice(0, 12);
+  const articles = [...new Set($("articles").value.split(/[,，\n]/).map(s => s.trim()).filter(Boolean))].slice(0, 32);
   const lang = $("lang").value, d0 = new Date($("d0").value + "T00:00:00Z"), span = +$("span").value;
   if (!articles.length || isNaN(d0) || !(span >= 60 && span <= 1800)) { setStatus("請輸入條目、有效的事件日與 60～1800 的追蹤天數。", true); return; }
   const yesterday = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() - 1));

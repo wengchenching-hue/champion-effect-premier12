@@ -18,7 +18,11 @@ def fetch(article, lang):
     title = urllib.parse.quote(article.replace(" ", "_"), safe="")
     url = (f"https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
            f"{lang}.wikipedia/all-access/user/{title}/daily/{start}/{end}")
-    r = requests.get(url, headers=UA, timeout=30)
+    for attempt in range(5):  # 429 = 被限流：等一下再試
+        r = requests.get(url, headers=UA, timeout=30)
+        if r.status_code != 429:
+            break
+        time.sleep(int(r.headers.get("Retry-After", 0)) or 5 * (attempt + 1))
     r.raise_for_status()  # 404 = 條目標題錯誤
     s = pd.Series({pd.Timestamp(i["timestamp"][:8]): i["views"] for i in r.json()["items"]})
     return s.asfreq("D", fill_value=0)  # API 對 0 瀏覽的日子不回傳
