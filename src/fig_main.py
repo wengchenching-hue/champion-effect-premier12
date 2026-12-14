@@ -31,19 +31,23 @@ def to_multiple(s):
 wiki = pd.concat([to_multiple(pd.read_csv(latest(f"wiki_zh_{a}_2*.csv"), parse_dates=["date"], index_col="date").views)
                   for a in ROSTER.article], axis=1).median(axis=1)
 lines = {"維基百科瀏覽量（12 強 29 人的中位數）": (wiki, "#14213D")}
+# 基線的實際數值，讓讀者知道「1 倍」是多少
+base_note = [f"維基：球員平常每天約 {ROSTER.baseline.median():.0f} 次瀏覽"
+             f"（29 人中位數，最少 {ROSTER.baseline.min():.0f}、最多 {ROSTER.baseline.max():.0f} 次）"]
 
 # 線 2：Google 搜尋熱度——最新一次手動下載的 CSV
 tf = latest("trends_*_*.csv")
 if tf is not None:
     tr = parse(tf.read_text(encoding="utf-8-sig"))[TRENDS_KEYWORD].asfreq("D")
     lines[f"Google 搜尋熱度（「{TRENDS_KEYWORD}」，{tf.stem.rsplit('_', 1)[1]} 下載）"] = (to_multiple(tr), "crimson")
+    base_note.append(f"搜尋「{TRENDS_KEYWORD}」：平常約 {tr[D0 - timedelta(days=90): D0 - timedelta(days=30)].median():g} 點（0–100 指數）")
 
 rows = []
 plt.rcParams["font.family"] = ["Microsoft JhengHei", "sans-serif"]
 plt.rcParams["axes.unicode_minus"] = False
 fig, ax = plt.subplots(figsize=(14, 7.5))
 ax.axvspan(-90, -30, color="#e8e4da", zorder=0)
-ax.text(-60, 0.13, "基準期\n（平常）", ha="center", fontsize=9, color="#6b6b6b")
+ax.text(-60, 0.13, "基準期（平常）\n2024-08-26\n～10-25", ha="center", fontsize=9, color="#6b6b6b")
 for i, (name, (s, c)) in enumerate(lines.items()):
     peak = s[D0 - timedelta(days=14): D0 + timedelta(days=30)].idxmax()
     back2, back1 = days_back(s, peak, 2), days_back(s, peak, 1)
@@ -64,9 +68,11 @@ for i, (name, (s, c)) in enumerate(lines.items()):
         ax.annotate(f"第 {back} 天回到 {'2 倍' if level == 2 else '基線'}\n{peak + timedelta(days=back):%Y-%m-%d}",
                     (bx, level), xytext=(bx + 8, 4.8 * 1.6 ** i) if level == 2 else (bx - 115, 0.42 / 1.6 ** i),
                     color=c, fontsize=9.5, arrowprops=dict(arrowstyle="-", color=c, lw=.8))
-ax.axhline(1, color="#555", ls="--", lw=1.2)
+ax.axhline(1, color="#14213D", ls="--", lw=2)
 ax.axhline(2, color="#888", ls=":", lw=1.2)
-ax.text(402, 1, " 基線（1 倍）", va="center", fontsize=9, color="#555")
+ax.text(402, 1, " 基線（1 倍）", va="center", fontsize=10, color="#14213D", weight="bold")
+ax.text(-88, 0.62, "基線＝1 倍＝奪冠前 90～30 天（2024-08-26～10-25）每日的中位數\n" + "\n".join(base_note),
+        fontsize=9, color="#14213D", va="top", bbox=dict(fc="white", ec="#14213D", alpha=.9))
 ax.text(402, 2, " 2 倍基準", va="center", fontsize=9, color="#888")
 ax.axvline(0, color="crimson", lw=1.2)
 ax.text(1, 900, " 2024-11-24 奪冠", color="crimson", fontsize=10, weight="bold")

@@ -80,6 +80,10 @@ ax.bar(avg.index, avg, color=["#dcdfe5"] * 5 + [YC[2023], YC[2024], YC[2025]])
 for y, v in avg.items():
     ax.text(y, v, f"{v:,}", ha="center", va="bottom", fontsize=9)
 ax.axvline(2024.5, color="crimson", ls=":", lw=1)
+# 基線＝奪冠前最後一個球季（2024）
+ax.axhline(avg[2024], color="#14213D", ls="--", lw=2)
+ax.text(2017.6, avg[2024] + 250, f"基線：奪冠前球季 2024＝{avg[2024]:,} 人／場", color="#14213D", fontsize=10, weight="bold")
+ax.text(2025, avg[2025] * .5, f"比基線\n{avg[2025] / avg[2024] - 1:+.0%}", ha="center", color="white", fontsize=11, weight="bold")
 ax.set_title("① 全聯盟平均每場觀眾（官網）：2025 首度破萬", loc="left", fontsize=12, weight="bold")
 ax.set_xticks(avg.index)
 
@@ -87,7 +91,10 @@ ax = axes[0, 1]
 w = .27
 for k, y in enumerate((2023, 2024, 2025)):
     vals = [stadium[("mean", y)].get(s, np.nan) for s in main + [DOME]]
-    ax.bar(np.arange(len(vals)) + (k - 1) * w, vals, w, color=YC[y], label=str(y))
+    ax.bar(np.arange(len(vals)) + (k - 1) * w, vals, w, color=YC[y], label="2024（奪冠前＝基線）" if y == 2024 else str(y))
+    if y == 2025:  # 每座球場標出相對基線（2024）的變化
+        for j, (v, b) in enumerate(zip(vals, [stadium[("mean", 2024)].get(s, np.nan) for s in main + [DOME]])):
+            ax.text(j + w, v, f"{v / b - 1:+.0%}", ha="center", va="bottom", fontsize=9, color="crimson", weight="bold")
 ax.set_xticks(range(len(main) + 1), main + ["大巨蛋\n（2024 啟用）"])
 ax.legend(fontsize=9)
 ax.set_title("② 各球場平均每場：2024 原有球場多半持平，2025 全面上升", loc="left", fontsize=12, weight="bold")
@@ -95,7 +102,8 @@ ax.set_title("② 各球場平均每場：2024 原有球場多半持平，2025 �
 ax = axes[1, 0]
 for col, c in zip(yoy.columns, [YC[2024], YC[2025]]):
     ax.plot(yoy.index, yoy[col] * 100, "o-", color=c, lw=2, label=col)
-ax.axhline(0, color="gray", lw=1)
+ax.axhline(0, color="#14213D", ls="--", lw=2)
+ax.text(8.5, -2, "基線＝前一年同月（0%）", ha="center", va="top", color="#14213D", fontsize=9.5, weight="bold")
 ax.set_xticks(range(4, 11), [f"{m} 月" for m in range(4, 11)])
 ax.set_ylabel("年增率（%）")
 ax.legend(fontsize=9)
@@ -108,6 +116,8 @@ ax.barh(r.index, r["成長"], color=[YC[2024], YC[2025]],
 for i, (k, v) in enumerate(r["成長"].items()):
     ax.text(v + 6, i, f"{v:+.0f}%（95% 區間 {r.loc[k, '下限95']:+.0f}～{r.loc[k, '上限95']:+.0f}%）", va="center", fontsize=10)
 ax.set_xlim(-5, 80)
+ax.axvline(0, color="#14213D", ls="--", lw=2)
+ax.text(1, .5, "← 基線（前一年＝0%）", va="center", color="#14213D", fontsize=9.5, weight="bold")
 ax.invert_yaxis()
 ax.set_xlabel("平均每場成長（%）")
 ax.set_title("④ 控制球場、月份、週末後（排除大巨蛋）", loc="left", fontsize=12, weight="bold")
