@@ -66,12 +66,12 @@ for i, (name, (s, c)) in enumerate(lines.items()):
         bx = px + back
         ax.plot(bx, level, mk, ms=10, color=c, mec="white", mew=1.5, zorder=5)
         ax.annotate(f"第 {back} 天回到 {'2 倍' if level == 2 else '基線'}\n{peak + timedelta(days=back):%Y-%m-%d}",
-                    (bx, level), xytext=(bx + 8, 4.8 * 1.6 ** i) if level == 2 else (bx - 115, 0.42 / 1.6 ** i),
+                    (bx, level), xytext=(bx + 8, 4.8 * 1.6 ** i) if level == 2 else ((bx - 115, 0.42) if i == 0 else (bx + 12, 0.26)),
                     color=c, fontsize=9.5, arrowprops=dict(arrowstyle="-", color=c, lw=.8))
 ax.axhline(1, color="#14213D", ls="--", lw=2)
 ax.axhline(2, color="#888", ls=":", lw=1.2)
 ax.text(402, 1, " 基線（1 倍）", va="center", fontsize=10, color="#14213D", weight="bold")
-ax.text(-88, 0.62, "基線＝1 倍＝奪冠前 90～30 天（2024-08-26～10-25）每日的中位數\n" + "\n".join(base_note),
+ax.text(105, 0.30, "基線＝1 倍＝奪冠前 90～30 天（2024-08-26～10-25）每日的中位數\n" + "\n".join(base_note),
         fontsize=9, color="#14213D", va="top", bbox=dict(fc="white", ec="#14213D", alpha=.9))
 ax.text(402, 2, " 2 倍基準", va="center", fontsize=9, color="#888")
 ax.axvline(0, color="crimson", lw=1.2)

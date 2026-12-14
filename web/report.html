@@ -66,15 +66,15 @@
   <section class="card" id="q1">
     <p class="q">主問題 1</p>
     <h2>奪冠前後，搜尋熱度與維基百科瀏覽量怎麼變化？</h2>
-    <p class="answer">約 10 天內升溫，奪冠當天衝到平常的 256 倍，一兩天就少一半；之後在 2～3 倍維持大半年。</p>
+    <p class="answer">兩條線都在奪冠當天衝到最高：維基瀏覽量是平常的 256 倍、搜尋「棒球」是 50 倍。<b>搜尋退得快</b>：17 天就回到基線；<b>維基退得慢</b>：之後在 2～3 倍維持大半年。</p>
     <figure>
-      <img src="../reports/fig_main.png" alt="折線圖：12 強球員維基瀏覽量（平常的倍數，對數軸）。奪冠當天最高，第 49 天降回 2 倍基準，第 374 天回到基線。">
-      <figcaption>● 回到 2 倍基準、■ 回到基線。基線 = 奪冠前 2024-08-26～10-25 每日的中位數。</figcaption>
+      <img src="../reports/fig_main.png" alt="兩條折線（平常的倍數，對數軸）：深藍為 12 強球員維基瀏覽量，奪冠當天 256 倍，第 49 天回到 2 倍、第 374 天回到基線；紅色為 Google 搜尋「棒球」，奪冠當天 50 倍，第 9 天回到 2 倍、第 17 天回到基線。">
+      <figcaption>深藍＝維基百科瀏覽量、紅＝Google 搜尋熱度。● 回到 2 倍基準、■ 回到基線。基線 = 奪冠前 2024-08-26～10-25 每日的中位數。Google Trends 於 2026-12-14 下載，期間 2024-08-26～2025-05-22。</figcaption>
     </figure>
     <div class="table-wrap"><table>
       <tr><th>圖上的線</th><th>量什麼</th><th>特性</th></tr>
       <tr><td class="n">維基百科瀏覽量</td><td>每天有多少人打開球員的條目。取全隊 28 名球員＋總教練各自倍數的中位數。</td><td>精確計數、排除機器人；代表想深入了解「這個人是誰」的人</td></tr>
-      <tr><td class="n">Google 搜尋熱度</td><td>有多少人搜尋「棒球」（台灣）</td><td>Google 抽樣後的 0–100 相對指數，每次下載可能略有不同；<span class="pending">需手動下載 CSV 後才會出現在圖上</span></td></tr>
+      <tr><td class="n">Google 搜尋熱度</td><td>有多少人搜尋「棒球」（台灣）</td><td>Google 抽樣後的 0–100 相對指數，每次下載可能略有不同。平常只有約 2 點，所以 1 點的誤差就等於 0.5 倍，細節要保守看</td></tr>
     </table></div>
     <div class="table-wrap"><table>
       <tr><th>階段</th><th>時間</th><th>關注度（平常的幾倍）</th></tr>
@@ -95,7 +95,7 @@
       <tr><td class="n">球員（29 人中位數）</td><td>約 46 次</td><td>256 倍</td><td>第 49 天（2025-01-12）</td><td>第 374 天（2025-12-03）</td></tr>
       <tr><td class="n">比賽本身（賽事條目）</td><td>636 次</td><td>477 倍</td><td>第 32 天（2024-12-26）</td><td>第 118 天（2025-03-22）</td></tr>
       <tr><td class="n">國家隊（中華成棒隊條目）</td><td>96 次</td><td>433 倍</td><td>第 46 天（2025-01-09）</td><td>第 391 天（2025-12-20）</td></tr>
-      <tr><td class="n">Google 搜尋「棒球」</td><td colspan="4" class="pending">待手動下載 Google Trends CSV</td></tr>
+      <tr><td class="n">Google 搜尋「棒球」</td><td>約 2 點（0–100 指數）</td><td>50 倍</td><td>第 9 天（2024-12-03）</td><td>第 17 天（2024-12-11）</td></tr>
     </table></div>
     <ul>
       <li><b>回到 2 倍</b>：峰值後 7 日平均第一次 ≤ 平常的 2 倍；<b>回到基線</b>：第一次 ≤ 平常（1 倍）。</li>
