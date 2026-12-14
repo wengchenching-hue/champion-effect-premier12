@@ -37,7 +37,18 @@
   td.bad { color:var(--muted); }
   td.err { color:var(--accent); text-align:left; white-space:normal; }
   .table-wrap { overflow-x:auto; }
-  .summary { font-size:15px; line-height:1.8; margin:12px 0 0; padding-left:20px; }
+  .lead { font-size:17px; line-height:1.8; margin:10px 0 16px; }
+  .lead b { color:var(--accent); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
+  .pc { border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .pc h3 { margin:0 0 8px; font-size:17px; }
+  .pc .steps { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:14px; color:var(--muted); }
+  .pc .steps b { color:var(--ink); font-size:15px; text-align:right; }
+  .pc .verdict { margin-top:10px; font-weight:bold; font-size:14px; padding:4px 10px; border-radius:20px; display:inline-block; }
+  .v-hot { background:#fde7ea; color:#a50e24; } .v-warm { background:#fff4de; color:#8a5a00; }
+  .v-same { background:#eef1f5; color:#475467; } .v-cold { background:#e6eefb; color:#1f4e9c; }
+  .pc.err { color:var(--accent); font-size:14px; }
+  details summary { cursor:pointer; font-size:15px; }
   footer, .note { font-size:13px; color:var(--muted); line-height:1.7; }
 </style>
 </head>
@@ -69,17 +80,25 @@
   <p id="status" role="status" aria-live="polite"></p>
 
   <section class="card">
-    <div class="chart-head">
-      <h2>關注度：奪冠前基準的倍數（對數軸）</h2>
-      <label><input type="checkbox" id="smooth" checked> 7 日移動平均</label>
-    </div>
-    <div class="chart-box"><canvas id="chart" aria-label="各條目關注度隨事件後天數的變化"></canvas></div>
-    <p class="note">x 軸 = 距事件日天數；灰色虛線 = 1 倍（事件前平常水準）。</p>
+    <h2>結論</h2>
+    <p class="lead" id="lead"></p>
+    <div class="cards" id="cards"></div>
+    <p class="note">「平常」= 事件前 1～3 個月的每日維基瀏覽量。例如「200 倍」代表那天有平常 200 倍的人在查這個人。</p>
   </section>
 
   <section class="card">
     <div class="chart-head">
-      <h2>指標</h2>
+      <h2>熱度變化：是平常的幾倍</h2>
+      <label><input type="checkbox" id="smooth" checked> 線條平滑（7 天平均）</label>
+    </div>
+    <div class="chart-box"><canvas id="chart" aria-label="各條目關注度隨事件後天數的變化"></canvas></div>
+    <p class="note">橫軸：事件後第幾天（0 = 事件當天）。縱軸每往上一格是 10 倍；灰色虛線 = 跟平常一樣。</p>
+  </section>
+
+  <details class="card">
+    <summary><strong>進階數據</strong>（半衰期、擬合度等，給想看方法的人）</summary>
+    <div class="chart-head" style="margin-top:14px">
+      <span></span>
       <button type="button" id="csv" disabled>下載 CSV</button>
     </div>
     <div class="table-wrap">
@@ -91,8 +110,7 @@
         <tbody id="tbody"></tbody>
       </table>
     </div>
-    <ul class="summary" id="summary"></ul>
-  </section>
+  </details>
 
   <footer class="card">
     <strong>方法</strong><br>
@@ -161,9 +179,11 @@ function metrics(s, d0) {
     if (mean(s.slice(Math.max(0, i - 3), i + 4).map(p => p.views)) <= 2 * base) { back = day(s[i]) - day(peak); break; }
   }
   const late = s.filter(p => day(p) >= 180 && day(p) <= 365).map(p => p.views);
+  const month = s.filter(p => day(p) >= 23 && day(p) <= 37).map(p => p.views);
   return {
     base, peakDate: peak.date.toISOString().slice(0, 10), peakViews: peak.views,
-    peakX: base ? peak.views / base : NaN, half: fit?.half ?? NaN, r2: fit?.r2 ?? NaN,
+    peakX: base ? peak.views / base : NaN, monthX: base ? median(month) / base : NaN,
+    half: fit?.half ?? NaN, r2: fit?.r2 ?? NaN,
     back, newBaseX: base && late.length ? median(late) / base : NaN,
   };
 }
@@ -194,7 +214,7 @@ function draw() {
       interaction: { mode: "nearest", axis: "x", intersect: false },
       scales: {
         x: { type: "linear", title: { display: true, text: "距事件日天數（0 = 事件日）" } },
-        y: { type: "logarithmic", title: { display: true, text: "基準的倍數" },
+        y: { type: "logarithmic", title: { display: true, text: "是平常的幾倍" },
              ticks: { callback: v => [0.1, 1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : "" } },
       },
       plugins: {
@@ -223,24 +243,57 @@ function renderTable(lang) {
       td(Number.isFinite(m.newBaseX) ? `${fmt(m.newBaseX)}×` : "—"));
     tb.append(tr);
   }
+  renderCards();
+}
+
+const x = v => Number.isFinite(v) ? `${fmt(v, v >= 10 ? 0 : 1)} 倍` : "—";
+function verdict(v) {
+  if (!Number.isFinite(v)) return ["資料不足", "v-same"];
+  if (v >= 2) return ["熱度留下來了", "v-hot"];
+  if (v >= 1.2) return ["比以前熱一點", "v-warm"];
+  if (v >= 0.8) return ["回到原本水準", "v-same"];
+  return ["比事件前還冷", "v-cold"];
+}
+
+function renderCards() {
   const ok = results.filter(r => r.m && r.m.base);
-  const ul = $("summary"); ul.replaceChildren();
-  if (ok.length) {
-    const top = (k, dir = 1) => ok.filter(r => Number.isFinite(r.m[k])).sort((a, b) => dir * (b.m[k] - a.m[k]))[0];
-    const lines = [
-      [top("peakX"), r => `最爆紅：${r.article}，峰值是平常的 ${fmt(r.m.peakX, 0)} 倍。`],
-      [top("newBaseX"), r => `最持久：${r.article}，半年～一年後仍是平常的 ${fmt(r.m.newBaseX)} 倍。`],
-      [top("back", -1), r => `退燒最快：${r.article}，峰值後 ${fmt(r.m.back, 0)} 天就回到 2 倍基準以下。`],
-    ];
-    for (const [r, f] of lines) if (r) { const li = document.createElement("li"); li.textContent = f(r); ul.append(li); }
+  const box = $("cards"); box.replaceChildren();
+  // 卡片依「半年～一年後」由高到低排，最能看出誰留下來
+  for (const r of [...ok].sort((a, b) => (b.m.newBaseX || 0) - (a.m.newBaseX || 0))) {
+    const c = document.createElement("div"); c.className = "pc";
+    const h = document.createElement("h3"); h.textContent = r.article;
+    const steps = document.createElement("div"); steps.className = "steps";
+    for (const [k, v] of [["最高峰那天", r.m.peakX], ["一個月後", r.m.monthX], ["半年～一年後", r.m.newBaseX]]) {
+      const s = document.createElement("span"); s.textContent = k;
+      const b = document.createElement("b"); b.textContent = x(v);
+      steps.append(s, b);
+    }
+    const [t, cls] = verdict(r.m.newBaseX);
+    const v = document.createElement("span"); v.className = `verdict ${cls}`; v.textContent = t;
+    c.append(h, steps, v); box.append(c);
   }
+  for (const r of results.filter(r => r.error || (r.m && !r.m.base))) {
+    const c = document.createElement("div"); c.className = "pc err";
+    c.textContent = `${r.article}：${r.error || "事件前幾乎沒人看，無法算倍數"}`;
+    box.append(c);
+  }
+  const lead = $("lead");
+  if (!ok.length) { lead.textContent = ""; return; }
+  const med = k => median(ok.map(r => r.m[k]).filter(Number.isFinite));
+  const stay = ok.filter(r => r.m.newBaseX >= 1.2).length;
+  const drop = 1 - med("monthX") / med("peakX");
+  lead.replaceChildren(
+    "一句話：熱度在事件當天爆發，一般是平常的 ", Object.assign(document.createElement("b"), { textContent: x(med("peakX")) }),
+    `；一個月後就掉了 ${fmt(drop * 100, 0)}%，剩平常的 `, Object.assign(document.createElement("b"), { textContent: x(med("monthX")) }),
+    "；半年到一年後，仍是平常的 ", Object.assign(document.createElement("b"), { textContent: x(med("newBaseX")) }),
+    `。${ok.length} 個條目中有 ${stay} 個比事件前更受關注。`);
 }
 
 function downloadCsv() {
-  const head = "article,lang,d0,baseline,peak_date,peak_views,peak_x,half_life_days,r2,days_back_to_2x,new_base_x,error";
+  const head = "article,lang,d0,baseline,peak_date,peak_views,peak_x,month_x,half_life_days,r2,days_back_to_2x,new_base_x,error";
   const q = v => `"${String(v ?? "").replaceAll('"', '""')}"`;
   const rows = results.map(r => [r.article, r.lang, r.d0.toISOString().slice(0, 10),
-    ...(r.m ? [r.m.base, r.m.peakDate, r.m.peakViews, r.m.peakX, r.m.half, r.m.r2, r.m.back, r.m.newBaseX] : Array(8).fill("")),
+    ...(r.m ? [r.m.base, r.m.peakDate, r.m.peakViews, r.m.peakX, r.m.monthX, r.m.half, r.m.r2, r.m.back, r.m.newBaseX] : Array(9).fill("")),
     r.error].map(v => q(Number.isFinite(v) ? +v.toFixed(3) : v)).join(","));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + [head, ...rows].join("\n")], { type: "text/csv" }));

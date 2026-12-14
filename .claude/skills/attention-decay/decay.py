@@ -31,6 +31,7 @@ def metrics(s):
     t, y = np.arange(len(after)), after.to_numpy(float)
     out = {"baseline": base, "peak_date": peak_date.date(), "peak_views": int(s[peak_date]),
            "peak_x": s[peak_date] / base if base else np.nan,
+           "month_x": s[D0 + timedelta(days=23): D0 + timedelta(days=37)].median() / base if base else np.nan,
            "half_life_days": np.nan, "r2": np.nan,
            "new_base_x": s[D0 + timedelta(days=180): D0 + timedelta(days=365)].median() / base if base else np.nan}
     try:
