@@ -204,14 +204,18 @@ const eventLines = {
   afterDatasetsDraw(c) {
     const { ctx, chartArea: a, scales: { x } } = c;
     ctx.save();
+    const lastX = Array(8).fill(-Infinity);  // 每一層最後一個編號的位置；事件密集時往下一層找空位
     events.forEach((e, i) => {
-      const px = x.getPixelForValue(e.x), py = a.top + 10 + (i % 2) * 22;
+      const px = x.getPixelForValue(e.x);
       if (px < a.left || px > a.right) return;
-      ctx.strokeStyle = "rgba(200,16,46,.45)"; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, a.bottom); ctx.stroke();
+      const row = lastX.findIndex(v => px - v >= 18), py = a.top + 9 + Math.max(row, 0) * 18;
+      ctx.strokeStyle = "rgba(200,16,46,.35)"; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(px, row < 0 ? a.top : py); ctx.lineTo(px, a.bottom); ctx.stroke();
+      if (row < 0) return;  // 8 層都滿了：只畫線，編號仍在下方清單
+      lastX[row] = px;
       ctx.setLineDash([]); ctx.fillStyle = "#c8102e";
-      ctx.beginPath(); ctx.arc(px, py, 9, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(i + 1, px, py);
     });
     ctx.restore();

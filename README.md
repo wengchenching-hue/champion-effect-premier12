@@ -39,6 +39,7 @@
 👉 完整分析與新聞出處：[reports/why.md](reports/why.md)
 
 ## 圖表
+圖上紅色編號標出 30 個事件（12 強前 11 個、12 強期間與之後 19 個），對照看就知道每次熱度上升是發生了什麼事。左圖是奪冠前後 60 天的逐日變化，右圖是兩年走勢。
 ![熱度變化](reports/fig_decay.png)
 ![排行](reports/fig_ranking.png)
 

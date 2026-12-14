@@ -34,7 +34,7 @@ df.round(2).to_csv(out / "metrics.csv", index=False, encoding="utf-8-sig")
 print(df.round(2).to_string(index=False))
 
 # 圖 1：衰減曲線（左：D0 前後 60 天逐日；右：兩年 7 日平均）
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7), sharey=True)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 10), sharey=True)
 for a, x in series.items():
     days = (x.index - D0).days
     lw = 2.8 if a == ARTICLES[0] else 1.4
@@ -51,18 +51,26 @@ for ax, title in [(ax1, "奪冠前後 60 天（逐日）"), (ax2, "兩年走勢�
     ax.grid(alpha=.3, which="both")
 ax1.set_ylabel("關注度（奪冠前基準的倍數，對數軸）")
 ax2.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9)
-# 事件標記：與網站共用 web/events.json；相鄰編號上下錯開
+# 事件標記：與網站共用 web/events.json；兩張子圖都標（左圖只標落在範圍內的），編號分 4 層錯開
 events = json.loads(Path("web/events.json").read_text(encoding="utf-8"))["events"]
-for i, e in enumerate(events):
-    x = (pd.Timestamp(e["date"]) - D0).days
-    ax2.axvline(x, color="crimson", alpha=.4, ls=":", lw=1)
-    ax2.text(x, .97 - (i % 2) * .06, str(i + 1), transform=ax2.get_xaxis_transform(), ha="center", va="center",
-             color="white", fontsize=8, weight="bold", bbox=dict(boxstyle="circle,pad=0.25", fc="crimson", ec="none"))
-fig.text(.01, .055, "  ".join(f"{i + 1}. {e['date']} {e['label']}" for i, e in enumerate(events[:5])), fontsize=9)
-fig.text(.01, .03, "  ".join(f"{i + 1}. {e['date']} {e['label']}" for i, e in enumerate(events) if i >= 5), fontsize=9)
+for ax in (ax1, ax2):
+    lo, hi = ax.get_xlim()
+    for i, e in enumerate(events):
+        x = (pd.Timestamp(e["date"]) - D0).days
+        if not lo <= x <= hi:
+            continue
+        ax.axvline(x, color="crimson", alpha=.35, ls=":", lw=1)
+        if ax is ax2 and -14 <= x <= 60:
+            continue  # 這段已在左圖逐日標號，右圖只畫線避免編號擠成一團
+        ax.text(x, .975 - (i % 4) * .045, str(i + 1), transform=ax.get_xaxis_transform(), ha="center", va="center",
+                color="white", fontsize=7, weight="bold", bbox=dict(boxstyle="circle,pad=0.2", fc="crimson", ec="none"))
+rows = [f"{i + 1:>2}. {e['date']}  {e['label']}" for i, e in enumerate(events)]
+per = -(-len(rows) // 3)  # 分 3 欄
+for c in range(3):
+    fig.text(.01 + c * .33, .25, "\n".join(rows[c * per:(c + 1) * per]), fontsize=9, va="top", linespacing=1.5)
 fig.suptitle("冠軍效應有多長？12 強奪冠後 Wikipedia 條目關注度", fontsize=15, weight="bold")
-fig.text(.01, .01, SOURCE + "；基準 = 奪冠前 90～30 天瀏覽量中位數", fontsize=8, color="gray")
-fig.tight_layout(rect=(0, .08, 1, 1))
+fig.text(.01, .01, SOURCE + "；基準 = 奪冠前 90～30 天瀏覽量中位數；事件出處見 reports/why.md", fontsize=8, color="gray")
+fig.tight_layout(rect=(0, .27, 1, 1))
 fig.savefig(out / "fig_decay.png", dpi=150)
 
 # 圖 2：排行（峰值倍數 / 半衰期 / 一年後倍數）
