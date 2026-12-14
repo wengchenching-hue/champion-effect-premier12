@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冠軍效應查詢系統</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --accent:#c8102e; --blue:#1f4e9c; --bg:#f7f8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--blue); color:#fff; padding:28px 32px 22px; }
+  header h1 { margin:0 0 6px; font-size:28px; }
+  header p { margin:0; opacity:.85; }
+  main { max-width:1200px; margin:0 auto; padding:24px 32px 48px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
+  textarea, input, select { font:inherit; font-size:15px; color:var(--ink); padding:8px 10px; border:1px solid #cfd4dc; border-radius:6px; }
+  textarea { width:100%; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; margin-top:14px; }
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid #cfd4dc; background:#fff; padding:8px 14px; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:bold; padding:9px 26px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .presets { margin-top:14px; font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .presets button { font-size:13px; padding:5px 10px; }
+  #status { min-height:1.4em; color:var(--muted); margin:0 0 12px; }
+  #status.err { color:var(--accent); }
+  .chart-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+  .chart-head h2, .card h2 { margin:0; font-size:18px; }
+  .chart-head label { flex-direction:row; align-items:center; }
+  .chart-box { position:relative; height:460px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:normal; background:#fafbfc; }
+  td.bad { color:var(--muted); }
+  td.err { color:var(--accent); text-align:left; white-space:normal; }
+  .table-wrap { overflow-x:auto; }
+  .summary { font-size:15px; line-height:1.8; margin:12px 0 0; padding-left:20px; }
+  footer, .note { font-size:13px; color:var(--muted); line-height:1.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>冠軍效應有多長？</h1>
+  <p>輸入任何 Wikipedia 條目與事件日，查詢事件後的關注度多快退燒、退到哪裡。</p>
+</header>
+<main>
+  <form id="form" class="card">
+    <label>要查詢的條目（Wikipedia 標題，以逗號或換行分隔，最多 12 個）
+      <textarea id="articles" rows="2">陳傑憲, 林家正, 林昱珉, 曾豪駒</textarea>
+    </label>
+    <div class="row">
+      <label>語言版本
+        <select id="lang"><option value="zh">中文維基</option><option value="ja">日文維基</option><option value="en">英文維基</option></select>
+      </label>
+      <label>事件日（D0）<input type="date" id="d0" value="2024-11-24" required></label>
+      <label>事件後追蹤天數<input type="number" id="span" value="730" min="60" max="1800" required></label>
+      <button class="primary" id="go">查詢</button>
+    </div>
+    <div class="presets">快速選擇：
+      <button type="button" data-a="陳傑憲, 林家正, 林昱珉, 潘傑楷, 江坤宇, 吳念庭, 陳晨威, 古林睿煬, 曾豪駒" data-lang="zh" data-d0="2024-11-24">12 強全部球員</button>
+      <button type="button" data-a="2024年世界棒球12強賽, 中華台北棒球代表隊, 中華職業棒球大聯盟" data-lang="zh" data-d0="2024-11-24">賽事 / 國家隊 / 中職</button>
+      <button type="button" data-a="陳傑憲, 林家正, 林昱珉" data-lang="ja" data-d0="2024-11-24">日本人也在看嗎？（日文維基）</button>
+    </div>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section class="card">
+    <div class="chart-head">
+      <h2>關注度：奪冠前基準的倍數（對數軸）</h2>
+      <label><input type="checkbox" id="smooth" checked> 7 日移動平均</label>
+    </div>
+    <div class="chart-box"><canvas id="chart" aria-label="各條目關注度隨事件後天數的變化"></canvas></div>
+    <p class="note">x 軸 = 距事件日天數；灰色虛線 = 1 倍（事件前平常水準）。</p>
+  </section>
+
+  <section class="card">
+    <div class="chart-head">
+      <h2>指標</h2>
+      <button type="button" id="csv" disabled>下載 CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>條目</th><th>基準（日均瀏覽）</th><th>峰值日</th><th>峰值瀏覽</th><th>峰值倍數</th>
+          <th>半衰期（天）</th><th>R²</th><th>回到 2 倍基準（天）</th><th>半年～一年後倍數</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <ul class="summary" id="summary"></ul>
+  </section>
+
+  <footer class="card">
+    <strong>方法</strong><br>
+    資料：Wikimedia Pageviews API（使用者流量，每日瀏覽量），查詢時即時抓取。<br>
+    基準 = 事件前 90～30 天瀏覽量中位數；峰值在事件前 14 天～後 30 天內找。<br>
+    半衰期：峰值後 120 天擬合 y = b + A·e<sup>−t/τ</sup>，半衰期 = τ·ln2；R² &lt; 0.7 視為擬合不佳不列數字。<br>
+    回到 2 倍基準：峰值後 7 日平均首次 ≤ 2 倍基準的天數。半年～一年後倍數：事件後 180～365 天中位數 ÷ 基準。<br>
+    限制：維基瀏覽量只代表部分網路關注；倍數會受基準期高低影響，基準很小的條目倍數容易被放大。
+  </footer>
+</main>
+
+<script>
+const DAY = 864e5;
+const COLORS = ["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf","#393b79","#ad494a"];
+const $ = id => document.getElementById(id);
+const ymd = d => d.toISOString().slice(0, 10).replaceAll("-", "");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+const fmt = (v, d = 1) => Number.isFinite(v) ? v.toLocaleString("zh-TW", { maximumFractionDigits: d }) : "—";
+
+async function fetchViews(article, lang, start, end) {
+  const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${lang}.wikipedia/all-access/user/`
+    + `${encodeURIComponent(article.replaceAll(" ", "_"))}/daily/${ymd(start)}/${ymd(end)}`;
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url);
+    if (r.status === 429 && attempt < 3) { await sleep(1500 * (attempt + 1)); continue; }
+    if (r.status === 404) throw new Error("找不到條目或查詢期間無資料（請確認標題、繁簡寫法與語言）");
+    if (!r.ok) throw new Error(`API 錯誤 ${r.status}`);
+    const views = new Map((await r.json()).items.map(i => [i.timestamp.slice(0, 8), i.views]));
+    const out = [];
+    for (let d = new Date(start); d <= end; d = new Date(+d + DAY)) out.push({ date: d, views: views.get(ymd(d)) ?? 0 }); // API 不回傳 0 瀏覽的日子
+    return out;
+  }
+}
+
+// 擬合 y = b + A·e^(−t/τ)：對 τ 做對數格點搜尋，給定 τ 時 b、A 有線性最小平方解
+function fitDecay(y) {
+  const n = y.length, ym = mean(y), sst = y.reduce((s, v) => s + (v - ym) ** 2, 0);
+  if (n < 10 || !sst) return null;
+  let best = null;
+  for (let k = 0; k <= 400; k++) {
+    const tau = 0.1 * 10 ** (k / 100);  // 0.1～1000 天
+    const e = y.map((_, t) => Math.exp(-t / tau)), em = mean(e);
+    let sxy = 0, sxx = 0;
+    e.forEach((v, t) => { sxy += (v - em) * (y[t] - ym); sxx += (v - em) ** 2; });
+    if (!sxx) continue;
+    let A = sxy / sxx, b = ym - A * em;
+    if (b < 0) { b = 0; A = e.reduce((s, v, t) => s + v * y[t], 0) / e.reduce((s, v) => s + v * v, 0); }
+    if (A < 0) continue;
+    const sse = e.reduce((s, v, t) => s + (y[t] - b - A * v) ** 2, 0);
+    if (!best || sse < best.sse) best = { tau, sse };
+  }
+  return best && { half: best.tau * Math.LN2, r2: 1 - best.sse / sst };
+}
+
+function metrics(s, d0) {
+  const day = p => Math.round((p.date - d0) / DAY);
+  const base = median(s.filter(p => day(p) >= -90 && day(p) <= -30).map(p => p.views));
+  const win = s.filter(p => day(p) >= -14 && day(p) <= 30);
+  const peak = win.reduce((a, b) => b.views > a.views ? b : a);
+  const pi = s.indexOf(peak);
+  const fit = fitDecay(s.slice(pi, pi + 121).map(p => p.views));
+  let back = NaN;
+  for (let i = pi; i < s.length - 3 && base; i++) {
+    if (mean(s.slice(Math.max(0, i - 3), i + 4).map(p => p.views)) <= 2 * base) { back = day(s[i]) - day(peak); break; }
+  }
+  const late = s.filter(p => day(p) >= 180 && day(p) <= 365).map(p => p.views);
+  return {
+    base, peakDate: peak.date.toISOString().slice(0, 10), peakViews: peak.views,
+    peakX: base ? peak.views / base : NaN, half: fit?.half ?? NaN, r2: fit?.r2 ?? NaN,
+    back, newBaseX: base && late.length ? median(late) / base : NaN,
+  };
+}
+
+let chart, results = [];
+
+function draw() {
+  const smooth = $("smooth").checked;
+  const sets = results.filter(r => r.m && r.m.base).map((r, i) => {
+    const x = r.series.map(p => p.views / r.m.base);
+    return {
+      label: r.article, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length],
+      borderWidth: 1.6, pointRadius: 0, tension: 0,
+      data: r.series.map((p, j) => ({
+        x: Math.round((p.date - r.d0) / DAY),
+        y: smooth ? mean(x.slice(Math.max(0, j - 3), j + 4)) : x[j],
+      })).filter(p => p.y > 0),
+    };
+  });
+  const xs = sets.flatMap(s => s.data.map(p => p.x));
+  sets.push({ label: "1 倍基準", data: [{ x: Math.min(...xs), y: 1 }, { x: Math.max(...xs), y: 1 }],
+    borderColor: "#98a2b3", borderDash: [6, 4], borderWidth: 1, pointRadius: 0 });
+  chart?.destroy();
+  chart = new Chart($("chart"), {
+    type: "line", data: { datasets: sets },
+    options: {
+      maintainAspectRatio: false, animation: false, parsing: false,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      scales: {
+        x: { type: "linear", title: { display: true, text: "距事件日天數（0 = 事件日）" } },
+        y: { type: "logarithmic", title: { display: true, text: "基準的倍數" },
+             ticks: { callback: v => [0.1, 1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : "" } },
+      },
+      plugins: {
+        legend: { labels: { filter: i => i.text !== "1 倍基準", boxWidth: 14 } },
+        tooltip: { callbacks: { title: i => `第 ${i[0].parsed.x} 天`, label: i => `${i.dataset.label}：${fmt(i.parsed.y)} 倍` } },
+      },
+    },
+  });
+}
+
+function td(text, cls) { const c = document.createElement("td"); c.textContent = text; if (cls) c.className = cls; return c; }
+
+function renderTable(lang) {
+  const tb = $("tbody"); tb.replaceChildren();
+  for (const r of results) {
+    const tr = document.createElement("tr");
+    const name = document.createElement("td"), a = document.createElement("a");
+    a.href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(r.article.replaceAll(" ", "_"))}`;
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = r.article; name.append(a); tr.append(name);
+    if (r.error) { const c = td(r.error, "err"); c.colSpan = 8; tr.append(c); tb.append(tr); continue; }
+    const m = r.m, okFit = m.r2 >= 0.7;
+    tr.append(td(fmt(m.base, 0)), td(m.peakDate), td(fmt(m.peakViews, 0)),
+      td(m.base ? `${fmt(m.peakX, 0)}×` : "基準為 0", m.base ? "" : "bad"),
+      td(okFit ? fmt(m.half) : "擬合不佳", okFit ? "" : "bad"), td(fmt(m.r2, 2)),
+      td(Number.isFinite(m.back) ? fmt(m.back, 0) : "未回落", Number.isFinite(m.back) ? "" : "bad"),
+      td(Number.isFinite(m.newBaseX) ? `${fmt(m.newBaseX)}×` : "—"));
+    tb.append(tr);
+  }
+  const ok = results.filter(r => r.m && r.m.base);
+  const ul = $("summary"); ul.replaceChildren();
+  if (ok.length) {
+    const top = (k, dir = 1) => ok.filter(r => Number.isFinite(r.m[k])).sort((a, b) => dir * (b.m[k] - a.m[k]))[0];
+    const lines = [
+      [top("peakX"), r => `最爆紅：${r.article}，峰值是平常的 ${fmt(r.m.peakX, 0)} 倍。`],
+      [top("newBaseX"), r => `最持久：${r.article}，半年～一年後仍是平常的 ${fmt(r.m.newBaseX)} 倍。`],
+      [top("back", -1), r => `退燒最快：${r.article}，峰值後 ${fmt(r.m.back, 0)} 天就回到 2 倍基準以下。`],
+    ];
+    for (const [r, f] of lines) if (r) { const li = document.createElement("li"); li.textContent = f(r); ul.append(li); }
+  }
+}
+
+function downloadCsv() {
+  const head = "article,lang,d0,baseline,peak_date,peak_views,peak_x,half_life_days,r2,days_back_to_2x,new_base_x,error";
+  const q = v => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const rows = results.map(r => [r.article, r.lang, r.d0.toISOString().slice(0, 10),
+    ...(r.m ? [r.m.base, r.m.peakDate, r.m.peakViews, r.m.peakX, r.m.half, r.m.r2, r.m.back, r.m.newBaseX] : Array(8).fill("")),
+    r.error].map(v => q(Number.isFinite(v) ? +v.toFixed(3) : v)).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + [head, ...rows].join("\n")], { type: "text/csv" }));
+  a.download = "champion_effect_metrics.csv"; a.click();
+}
+
+async function run(e) {
+  e?.preventDefault();
+  const articles = [...new Set($("articles").value.split(/[,，\n]/).map(s => s.trim()).filter(Boolean))].slice(0, 12);
+  const lang = $("lang").value, d0 = new Date($("d0").value + "T00:00:00Z"), span = +$("span").value;
+  if (!articles.length || isNaN(d0) || !(span >= 60 && span <= 1800)) { setStatus("請輸入條目、有效的事件日與 60～1800 的追蹤天數。", true); return; }
+  const yesterday = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() - 1));
+  const start = new Date(+d0 - 180 * DAY), end = new Date(Math.min(+d0 + span * DAY, +yesterday));
+  if (end - d0 < 30 * DAY) { setStatus("事件日距今不足 30 天，資料還不夠分析。", true); return; }
+  history.replaceState(null, "", `?${new URLSearchParams({ a: articles.join(","), lang, d0: $("d0").value, span })}`);
+  $("go").disabled = true; $("csv").disabled = true; results = [];
+  for (const [i, article] of articles.entries()) {
+    setStatus(`抓取中（${i + 1}/${articles.length}）：${article}…`);
+    try { const series = await fetchViews(article, lang, start, end); results.push({ article, lang, d0, series, m: metrics(series, d0) }); }
+    catch (err) { results.push({ article, lang, d0, error: err.message }); }
+    if (i < articles.length - 1) await sleep(250);  // Wikimedia 對連續請求會回 429
+  }
+  const bad = results.filter(r => r.error).length;
+  setStatus(`完成：${results.length - bad} 個條目成功${bad ? `，${bad} 個失敗（見表格）` : ""}。資料抓取日 ${new Date().toLocaleDateString("zh-TW")}。`, bad > 0);
+  draw(); renderTable(lang);
+  $("go").disabled = false; $("csv").disabled = !results.length;
+}
+
+function setStatus(t, err = false) { $("status").textContent = t; $("status").className = err ? "err" : ""; }
+
+// 自我檢查：合成曲線 y = 100 + 5000·e^(−t/10)，半衰期應為 10·ln2
+(() => { const f = fitDecay(Array.from({ length: 121 }, (_, t) => 100 + 5000 * Math.exp(-t / 10)));
+  console.assert(Math.abs(f.half - 10 * Math.LN2) < 0.05 * 10 * Math.LN2 && f.r2 > 0.99, "fitDecay 自我檢查失敗", f); })();
+
+$("form").addEventListener("submit", run);
+$("smooth").addEventListener("change", () => results.length && draw());
+$("csv").addEventListener("click", downloadCsv);
+document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", () => {
+  $("articles").value = b.dataset.a; $("lang").value = b.dataset.lang; $("d0").value = b.dataset.d0; run();
+}));
+const qs = new URLSearchParams(location.search);  // 支援分享查詢網址
+if (qs.get("a")) { $("articles").value = qs.get("a"); $("lang").value = qs.get("lang") || "zh"; $("d0").value = qs.get("d0") || "2024-11-24"; $("span").value = qs.get("span") || 730; }
+run();
+</script>
+</body>
+</html>
