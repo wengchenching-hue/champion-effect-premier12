@@ -49,6 +49,10 @@
   .v-same { background:#eef1f5; color:#475467; } .v-cold { background:#e6eefb; color:#1f4e9c; }
   .pc.err { color:var(--accent); font-size:14px; }
   details summary { cursor:pointer; font-size:15px; }
+  .events { columns:3 260px; font-size:14px; margin:8px 0 0; padding-left:24px; }
+  .events li { margin-bottom:4px; break-inside:avoid; }
+  .events li::marker { color:var(--accent); font-weight:bold; }
+  .events time { color:var(--muted); margin-right:6px; }
   footer, .note { font-size:13px; color:var(--muted); line-height:1.7; }
 </style>
 </head>
@@ -93,6 +97,7 @@
     </div>
     <div class="chart-box"><canvas id="chart" aria-label="各條目關注度隨事件後天數的變化"></canvas></div>
     <p class="note">橫軸：事件後第幾天（0 = 事件當天）。縱軸每往上一格是 10 倍；灰色虛線 = 跟平常一樣。</p>
+    <ol class="events" id="events"></ol>
   </section>
 
   <details class="card">
@@ -189,6 +194,39 @@ function metrics(s, d0) {
 }
 
 let chart, results = [];
+// 事件清單只適用於它記錄的事件日（預設的 12 強奪冠日）；查別的事件日就不顯示
+const eventsP = fetch("events.json").then(r => r.ok ? r.json() : null).catch(() => null);
+let events = [];
+
+// 在圖上畫事件：紅色虛線 + 編號圓點（相鄰的上下錯開，避免重疊）
+const eventLines = {
+  id: "eventLines",
+  afterDatasetsDraw(c) {
+    const { ctx, chartArea: a, scales: { x } } = c;
+    ctx.save();
+    events.forEach((e, i) => {
+      const px = x.getPixelForValue(e.x), py = a.top + 10 + (i % 2) * 22;
+      if (px < a.left || px > a.right) return;
+      ctx.strokeStyle = "rgba(200,16,46,.45)"; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = "#c8102e";
+      ctx.beginPath(); ctx.arc(px, py, 9, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(i + 1, px, py);
+    });
+    ctx.restore();
+  },
+};
+
+function renderEvents(ev) {
+  const d0 = $("d0").value, d0t = new Date(d0 + "T00:00:00Z"), span = +$("span").value;
+  events = ev && ev.d0 === d0 ? ev.events.map(e => ({ ...e, x: Math.round((new Date(e.date + "T00:00:00Z") - d0t) / DAY) }))
+    .filter(e => e.x >= -180 && e.x <= span) : [];
+  $("events").replaceChildren(...events.map(e => {
+    const li = document.createElement("li"), t = document.createElement("time");
+    t.textContent = e.date; li.append(t, e.label); return li;
+  }));
+}
 
 function draw() {
   const smooth = $("smooth").checked;
@@ -208,8 +246,9 @@ function draw() {
     borderColor: "#98a2b3", borderDash: [6, 4], borderWidth: 1, pointRadius: 0 });
   chart?.destroy();
   chart = new Chart($("chart"), {
-    type: "line", data: { datasets: sets },
+    type: "line", data: { datasets: sets }, plugins: [eventLines],
     options: {
+      layout: { padding: { top: events.length ? 8 : 0 } },
       maintainAspectRatio: false, animation: false, parsing: false,
       interaction: { mode: "nearest", axis: "x", intersect: false },
       scales: {
@@ -284,7 +323,7 @@ function renderCards() {
   const drop = 1 - med("monthX") / med("peakX");
   lead.replaceChildren(
     "一句話：熱度在事件當天爆發，一般是平常的 ", Object.assign(document.createElement("b"), { textContent: x(med("peakX")) }),
-    `；一個月後就掉了 ${fmt(drop * 100, 0)}%，剩平常的 `, Object.assign(document.createElement("b"), { textContent: x(med("monthX")) }),
+    `；一個月後就掉了${drop > 0.99 ? "超過 99" : ` ${fmt(drop * 100, 0)}`}%，剩平常的 `, Object.assign(document.createElement("b"), { textContent: x(med("monthX")) }),
     "；半年到一年後，仍是平常的 ", Object.assign(document.createElement("b"), { textContent: x(med("newBaseX")) }),
     `。${ok.length} 個條目中有 ${stay} 個比事件前更受關注。`);
 }
@@ -318,7 +357,7 @@ async function run(e) {
   }
   const bad = results.filter(r => r.error).length;
   setStatus(`完成：${results.length - bad} 個條目成功${bad ? `，${bad} 個失敗（見表格）` : ""}。資料抓取日 ${new Date().toLocaleDateString("zh-TW")}。`, bad > 0);
-  draw(); renderTable(lang);
+  renderEvents(await eventsP); draw(); renderTable(lang);
   $("go").disabled = false; $("csv").disabled = !results.length;
 }
 

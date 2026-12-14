@@ -26,6 +26,7 @@ src/fetch_*.py   # 每個資料來源一支抓取腳本
 src/analyze.py   # 峰值、半衰期、新基準計算
 src/plot.py      # 出圖（球員清單在檔案開頭 ARTICLES）
 web/index.html   # 查詢網站（無後端）
+web/events.json  # 圖上標示的事件清單（網站與 src/plot.py 共用；新增事件只改這裡，並在 reports/why.md 附出處）
 reports/         # 結論報告與圖片
 tests/           # 對 analyze.py 的小測試
 ```
