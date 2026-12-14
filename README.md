@@ -94,7 +94,8 @@
 |---|---|
 | `web/index.html` | 查詢網站（無後端，瀏覽器直接呼叫 Wikimedia API） |
 | `src/plot.py` | 抓球員資料、算指標、出圖 |
-| `src/fig_main.py` | 主圖：搜尋熱度 vs 維基、回到基線 |
+| `src/fig_compare.py` | 主問題 1：搜尋熱度 vs 維基兩條曲線（實際日期） |
+| `src/fig_main.py` | 主問題 2：回到 2 倍、回到基線 |
 | `src/controls.py` | 對照事件 |
 | `src/trends.py` | Google Trends 整理與兩次下載比對 |
 | `src/fetch_cpbl_games.py`、`src/cpbl.py` | 中職逐場人數與外溢分析 |
@@ -111,6 +112,7 @@ python src/controls.py
 python src/fetch_cpbl_games.py
 python src/cpbl.py
 python src/trends.py        # 先依 reports/trends_howto.md 下載 CSV
+python src/fig_compare.py
 python src/fig_main.py
 python -m http.server 8000      # 再開 http://localhost:8000
 ```

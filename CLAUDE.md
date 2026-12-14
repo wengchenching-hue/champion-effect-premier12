@@ -23,6 +23,7 @@
 data/raw/        # 抓下來的原始資料，永不手改；檔名：<來源>_<關鍵字>_<抓取日>.csv
 data/processed/  # 清理後、統一成 (date, source, keyword, value) 長表格
 src/plot.py      # 抓球員維基資料、出圖、metrics.csv（球員清單在檔案開頭 ARTICLES）
+src/fig_compare.py  # 主問題 1：搜尋熱度 vs 台灣棒球相關維基（31 條目合計）兩條曲線，實際日期
 src/fig_main.py  # 主圖：搜尋熱度 vs 維基兩條線，標出回到 2 倍 / 回到基線（只讀 data/raw）
 src/controls.py  # 對照事件（2023 WBC、日本奪冠、日本決賽落敗）
 src/trends.py    # 整理手動下載的 Google Trends CSV，並比較兩次下載的差異
