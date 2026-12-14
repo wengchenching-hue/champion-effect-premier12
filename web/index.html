@@ -6,7 +6,7 @@
 <title>冠軍效應查詢系統</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  :root { --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --accent:#c8102e; --blue:#1f4e9c; --bg:#f7f8fa; }
+  :root { --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --accent:#c8102e; --league:#0f766e; --blue:#1f4e9c; --bg:#f7f8fa; --band:#efe9dc; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; color:var(--ink); background:var(--bg); }
   header { background:var(--blue); color:#fff; padding:28px 32px 22px; }
@@ -21,49 +21,63 @@
   label { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
   textarea, input, select { font:inherit; font-size:15px; color:var(--ink); padding:8px 10px; border:1px solid #cfd4dc; border-radius:6px; }
   textarea { width:100%; resize:vertical; }
-  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; margin-top:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; margin-top:12px; }
   button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid #cfd4dc; background:#fff; padding:8px 14px; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:bold; padding:9px 26px; }
   button:disabled { opacity:.5; cursor:wait; }
-  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-  .presets { margin-top:14px; font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .presets { margin-top:12px; font-size:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .presets button { font-size:13px; padding:5px 10px; }
+  details.adv { margin-top:12px; font-size:14px; color:var(--muted); }
   #status { min-height:1.4em; color:var(--muted); margin:0 0 12px; }
   #status.err { color:var(--accent); }
-  .chart-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
-  .chart-head h2, .card h2 { margin:0; font-size:18px; }
-  .chart-head label { flex-direction:row; align-items:center; }
-  .chart-box { position:relative; height:460px; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
-  th:first-child, td:first-child { text-align:left; }
-  th { color:var(--muted); font-weight:normal; background:#fafbfc; }
-  td.bad { color:var(--muted); }
-  td.err { color:var(--accent); text-align:left; white-space:normal; }
-  .table-wrap { overflow-x:auto; }
-  .lead { font-size:17px; line-height:1.8; margin:10px 0 16px; }
+  h2 { margin:0; font-size:19px; }
+  h3 { margin:0; font-size:17px; }
+  .head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .head label { flex-direction:row; align-items:center; }
+  .lead { font-size:17px; line-height:1.8; margin:10px 0 12px; }
   .lead b { color:var(--accent); }
-  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
-  .pc { border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
-  .pc h3 { margin:0 0 8px; font-size:17px; }
-  .pc .steps { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:14px; color:var(--muted); }
-  .pc .steps b { color:var(--ink); font-size:15px; text-align:right; }
-  .pc .verdict { margin-top:10px; font-weight:bold; font-size:14px; padding:4px 10px; border-radius:20px; display:inline-block; }
+  /* 圖例：說明圖上每種標記代表什麼 */
+  .key { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:var(--muted); margin:6px 0 10px; }
+  .key span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { display:inline-block; width:22px; height:12px; }
+  .sw.band { background:var(--band); }
+  .sw.base { height:0; border-top:2px dashed var(--ink); }
+  .sw.d0 { width:0; height:14px; border-left:2px solid var(--accent); }
+  .dot { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; color:#fff; font-size:11px; font-weight:bold; flex:none; }
+  .mk { display:inline-block; width:10px; height:10px; background:var(--ink); }
+  .mk.c { border-radius:50%; }
+  .chart-box { position:relative; height:420px; }
+  .ev-cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:8px 24px; margin-top:12px; }
+  .evlist { list-style:none; margin:6px 0 0; padding:0; font-size:14px; }
+  .evlist li { display:flex; gap:8px; align-items:flex-start; padding:3px 0; }
+  .evlist time { color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .evlist .none { color:var(--muted); }
+  .players { display:grid; grid-template-columns:repeat(auto-fill, minmax(460px, 1fr)); gap:16px; margin-top:12px; }
+  .pp { border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .pp .top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .nums { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin:10px 0 6px; font-size:12px; color:var(--muted); }
+  .nums b { display:block; font-size:16px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .mini { position:relative; height:200px; }
+  .verdict { font-weight:bold; font-size:13px; padding:3px 10px; border-radius:20px; }
   .v-hot { background:#fde7ea; color:#a50e24; } .v-warm { background:#fff4de; color:#8a5a00; }
   .v-same { background:#eef1f5; color:#475467; } .v-cold { background:#e6eefb; color:#1f4e9c; }
-  .pc.err { color:var(--accent); font-size:14px; }
-  details summary { cursor:pointer; font-size:15px; }
-  .events { columns:3 260px; font-size:14px; margin:8px 0 0; padding-left:24px; }
-  .events li { margin-bottom:4px; break-inside:avoid; }
-  .events li::marker { color:var(--accent); font-weight:bold; }
-  .events time { color:var(--muted); margin-right:6px; }
+  .pp.err { color:var(--accent); font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:normal; background:#fafbfc; }
+  td.bad { color:var(--muted); } td.err { color:var(--accent); text-align:left; white-space:normal; }
+  .table-wrap { overflow-x:auto; }
+  details summary { cursor:pointer; }
   footer, .note { font-size:13px; color:var(--muted); line-height:1.7; }
+  @media (max-width:560px) { main { padding:16px; } .players { grid-template-columns:1fr; } .nums { grid-template-columns:repeat(3, 1fr); } }
 </style>
 </head>
 <body>
 <header>
   <h1>冠軍效應有多長？</h1>
-  <p>輸入任何 Wikipedia 條目與事件日，查詢事件後的關注度多快退燒、退到哪裡。</p>
+  <p>輸入球員或任何 Wikipedia 條目，看奪冠（或任何事件）之後，關注度多快退燒、多久回到基線。</p>
   <nav aria-label="網站導覽">
     <a href="index.html" aria-current="page">查詢系統</a>
     <a href="report.html">研究結論</a>
@@ -73,55 +87,66 @@
 </header>
 <main>
   <form id="form" class="card">
-    <label>要查詢的條目（Wikipedia 標題，以逗號或換行分隔，最多 32 個）
+    <label>要查詢的球員或條目（Wikipedia 標題，用逗號分隔，最多 32 個）
       <textarea id="articles" rows="2">陳傑憲, 林家正, 林昱珉, 曾豪駒</textarea>
     </label>
-    <div class="row">
-      <label>語言版本
-        <select id="lang"><option value="zh">中文維基</option><option value="ja">日文維基</option><option value="en">英文維基</option></select>
-      </label>
-      <label>事件日（D0）<input type="date" id="d0" value="2024-11-24" required></label>
-      <label>事件後追蹤天數<input type="number" id="span" value="730" min="60" max="1800" required></label>
-      <button class="primary" id="go">查詢</button>
-    </div>
     <div class="presets">快速選擇：
       <button type="button" data-a="江國豪, 陳冠宇, 林凱威, 張奕 (棒球運動員), 陳柏清, 吳俊偉, 黃恩賜 (1996年), 林昱珉, 陳冠偉, 王志煊, 黃子鵬, 莊昕諺, 郭俊麟, 吉力吉撈·鞏冠, 林家正, 戴培峰, 張政禹, 李凱威, 潘傑楷, 岳東華, 林立 (棒球員), 朱育賢, 江坤宇, 邱智呈, 陳傑憲, 曾頌恩, 林安可, 陳晨威, 曾豪駒" data-lang="zh" data-d0="2024-11-24">12 強全部 28 人＋總教練</button>
-      <button type="button" data-a="陳傑憲, 林家正, 林昱珉, 曾豪駒, 古林睿煬, 吳念庭" data-lang="zh" data-d0="2024-11-24">對照：退出名單的古林睿煬、未入選的吳念庭</button>
+      <button type="button" data-a="陳傑憲, 林家正, 林昱珉, 曾豪駒, 古林睿煬, 吳念庭" data-lang="zh" data-d0="2024-11-24">對照：古林睿煬、吳念庭（不在名單）</button>
       <button type="button" data-a="2024年世界棒球12強賽, 中華台北棒球代表隊, 中華職業棒球大聯盟" data-lang="zh" data-d0="2024-11-24">賽事 / 國家隊 / 中職</button>
-      <button type="button" data-a="陳傑憲, 林家正, 林昱珉" data-lang="ja" data-d0="2024-11-24">日本人也在看嗎？（日文維基）</button>
+      <button type="button" data-a="陳傑憲, 林家正, 林昱珉" data-lang="ja" data-d0="2024-11-24">日文維基</button>
     </div>
+    <details class="adv">
+      <summary>進階設定（語言、事件日、追蹤天數）</summary>
+      <div class="row">
+        <label>語言版本
+          <select id="lang"><option value="zh">中文維基</option><option value="ja">日文維基</option><option value="en">英文維基</option></select>
+        </label>
+        <label>事件日<input type="date" id="d0" value="2024-11-24" required></label>
+        <label>追蹤天數<input type="number" id="span" value="730" min="60" max="1800" required></label>
+      </div>
+    </details>
+    <div class="row"><button class="primary" id="go">查詢</button></div>
   </form>
 
   <p id="status" role="status" aria-live="polite"></p>
 
   <section class="card">
-    <h2>結論</h2>
+    <div class="head">
+      <h2 id="ovTitle">總覽</h2>
+      <label><input type="checkbox" id="smooth" checked> 7 天平均（線條較平順）</label>
+    </div>
     <p class="lead" id="lead"></p>
-    <div class="cards" id="cards"></div>
-    <p class="note">「平常」= 事件前 1～3 個月的每日維基瀏覽量。例如「200 倍」代表那天有平常 200 倍的人在查這個人。</p>
+    <div class="key" aria-hidden="true">
+      <span><i class="sw band"></i>基準期（事件前 90～30 天）</span>
+      <span><i class="sw base"></i>基線＝平常（1 倍）</span>
+      <span><i class="sw d0"></i>事件日</span>
+      <span><i class="mk c"></i>回到 2 倍</span>
+      <span><i class="mk"></i>回到基線</span>
+      <span><i class="dot" style="background:var(--accent)">1</i>國家隊事件</span>
+      <span><i class="dot" style="background:var(--league)">1</i>中職事件</span>
+    </div>
+    <div class="chart-box"><canvas id="chart" role="img" aria-label="總覽：所有查詢條目關注度的中位數，標出基線、事件日與國家隊、中職事件"></canvas></div>
+    <div class="ev-cols" id="evCols">
+      <div><h3>國家隊事件</h3><ul class="evlist" id="evTeam"></ul></div>
+      <div><h3>中職事件</h3><ul class="evlist" id="evLeague"></ul></div>
+    </div>
   </section>
 
   <section class="card">
-    <div class="chart-head">
-      <h2>熱度變化：是平常的幾倍</h2>
-      <label><input type="checkbox" id="smooth" checked> 線條平滑（7 天平均）</label>
-    </div>
-    <div class="chart-box"><canvas id="chart" aria-label="各條目關注度隨事件後天數的變化"></canvas></div>
-    <p class="note">橫軸：事件後第幾天（0 = 事件當天）。縱軸每往上一格是 10 倍；灰色虛線 = 跟平常一樣。</p>
-    <ol class="events" id="events"></ol>
+    <h2>各球員：個人事件單獨標示</h2>
+    <p class="note">每張圖只標該球員自己的事件（國家隊、中職事件在上方總覽）。所有小圖的縱軸範圍相同，可以直接比較高低；依「半年～一年後」的熱度由高到低排列。</p>
+    <div class="players" id="players"></div>
   </section>
 
   <details class="card">
-    <summary><strong>進階數據</strong>（半衰期、擬合度等，給想看方法的人）</summary>
-    <div class="chart-head" style="margin-top:14px">
-      <span></span>
-      <button type="button" id="csv" disabled>下載 CSV</button>
-    </div>
+    <summary><strong>進階數據</strong>（半衰期、擬合度，給想看方法的人）</summary>
+    <div class="head" style="margin-top:12px"><span></span><button type="button" id="csv" disabled>下載 CSV</button></div>
     <div class="table-wrap">
       <table>
         <thead><tr>
-          <th>條目</th><th>基準（日均瀏覽）</th><th>峰值日</th><th>峰值瀏覽</th><th>峰值倍數</th>
-          <th>半衰期（天）</th><th>R²</th><th>回到 2 倍基準（天）</th><th>半年～一年後倍數</th>
+          <th>條目</th><th>基線（日均瀏覽）</th><th>峰值日</th><th>峰值倍數</th><th>半衰期（天）</th><th>R²</th>
+          <th>回到 2 倍（天）</th><th>回到基線（天）</th><th>半年～一年後</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -131,24 +156,28 @@
   <footer class="card">
     <strong>方法</strong><br>
     資料：Wikimedia Pageviews API（使用者流量，每日瀏覽量），查詢時即時抓取。<br>
-    基準 = 事件前 90～30 天瀏覽量中位數；峰值在事件前 14 天～後 30 天內找。<br>
+    <b>基線</b>＝事件前 90～30 天每日瀏覽量的中位數（圖上的灰色區塊），1 倍＝跟平常一樣。峰值在事件前 14 天～後 30 天內找。<br>
+    <b>回到 2 倍／回到基線</b>：峰值後 7 日平均第一次 ≤ 平常 2 倍／≤ 平常的天數。
     半衰期：峰值後 120 天擬合 y = b + A·e<sup>−t/τ</sup>，半衰期 = τ·ln2；R² &lt; 0.7 視為擬合不佳不列數字。<br>
-    回到 2 倍基準：峰值後 7 日平均首次 ≤ 2 倍基準的天數。半年～一年後倍數：事件後 180～365 天中位數 ÷ 基準。<br>
-    限制：維基瀏覽量只代表部分網路關注；倍數會受基準期高低影響，基準很小的條目倍數容易被放大。
+    事件清單只對應 2024-11-24 這個事件日，出處見 <a href="https://github.com/wengchenching-hue/champion-effect-premier12/blob/main/reports/why.md">reports/why.md</a>。
+    限制：維基瀏覽量只代表部分網路關注；基線很小的條目，倍數容易被放大。
   </footer>
 </main>
 
 <script>
-const DAY = 864e5;
-const COLORS = ["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf","#393b79","#ad494a"];
+const DAY = 864e5, TEAM = "國家隊", LEAGUE = "中職";
+const COLOR = { [TEAM]: "#c8102e", [LEAGUE]: "#0f766e", player: "#7a2e8e" };
 const $ = id => document.getElementById(id);
-const color = i => COLORS[i] ?? `hsl(${(i * 137.5) % 360} 60% 42%)`;  // 超過 12 條線時用黃金角產生不重複的顏色
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const nameOf = a => a.replace(/\s*\(.+\)$/, "");  // 「張奕 (棒球運動員)」顯示成「張奕」
 const ymd = d => d.toISOString().slice(0, 10).replaceAll("-", "");
+const iso = d => d.toISOString().slice(0, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
 const fmt = (v, d = 1) => Number.isFinite(v) ? v.toLocaleString("zh-TW", { maximumFractionDigits: d }) : "—";
+const xfmt = v => Number.isFinite(v) ? `${fmt(v, v >= 10 ? 0 : 1)} 倍` : "—";
+const roll7 = a => a.map((_, j) => mean(a.slice(Math.max(0, j - 3), j + 4)));
 
 async function fetchViews(article, lang, start, end) {
   const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${lang}.wikipedia/all-access/user/`
@@ -185,124 +214,183 @@ function fitDecay(y) {
   return best && { half: best.tau * Math.LN2, r2: 1 - best.sse / sst };
 }
 
+// 峰值後 7 日平均（前後各 3 天）第一次 ≤ level 的天數；與 decay.py 的 days_back 同定義
+function daysBack(v, pi, level) {
+  for (let i = pi; i < v.length - 3; i++) if (mean(v.slice(Math.max(0, i - 3), i + 4)) <= level) return i - pi;
+  return NaN;
+}
+
 function metrics(s, d0) {
   const day = p => Math.round((p.date - d0) / DAY);
+  const v = s.map(p => p.views);
   const base = median(s.filter(p => day(p) >= -90 && day(p) <= -30).map(p => p.views));
-  const win = s.filter(p => day(p) >= -14 && day(p) <= 30);
-  const peak = win.reduce((a, b) => b.views > a.views ? b : a);
+  const peak = s.filter(p => day(p) >= -14 && day(p) <= 30).reduce((a, b) => b.views > a.views ? b : a);
   const pi = s.indexOf(peak);
-  const fit = fitDecay(s.slice(pi, pi + 121).map(p => p.views));
-  let back = NaN;
-  for (let i = pi; i < s.length - 3 && base; i++) {
-    if (mean(s.slice(Math.max(0, i - 3), i + 4).map(p => p.views)) <= 2 * base) { back = day(s[i]) - day(peak); break; }
-  }
+  const fit = fitDecay(v.slice(pi, pi + 121));
   const late = s.filter(p => day(p) >= 180 && day(p) <= 365).map(p => p.views);
   const month = s.filter(p => day(p) >= 23 && day(p) <= 37).map(p => p.views);
   return {
-    base, peakDate: peak.date.toISOString().slice(0, 10), peakViews: peak.views,
+    base, peakDate: iso(peak.date), peakDay: day(peak), peakViews: peak.views,
     peakX: base ? peak.views / base : NaN, monthX: base ? median(month) / base : NaN,
     half: fit?.half ?? NaN, r2: fit?.r2 ?? NaN,
-    back, newBaseX: base && late.length ? median(late) / base : NaN,
+    back: base ? daysBack(v, pi, 2 * base) : NaN, back1: base ? daysBack(v, pi, base) : NaN,
+    newBaseX: base && late.length ? median(late) / base : NaN,
   };
 }
 
-let chart, results = [];
-// 事件清單只適用於它記錄的事件日（預設的 12 強奪冠日）；查別的事件日就不顯示
-const eventsP = fetch("events.json").then(r => r.ok ? r.json() : null).catch(() => null);
-let events = [];
-
-// 在圖上畫事件：紅色虛線 + 編號圓點（相鄰的上下錯開，避免重疊）
-const eventLines = {
-  id: "eventLines",
-  afterDatasetsDraw(c) {
+// ── 圖上的標記：基準期區塊、基線、事件日、事件編號、回到 2 倍 / 基線的點 ──
+const marks = {
+  id: "marks",
+  beforeDatasetsDraw(c, _, o) {
     const { ctx, chartArea: a, scales: { x } } = c;
+    const l = Math.max(a.left, x.getPixelForValue(-90)), r = Math.min(a.right, x.getPixelForValue(-30));
+    if (r > l) { ctx.save(); ctx.fillStyle = "#efe9dc"; ctx.fillRect(l, a.top, r - l, a.bottom - a.top);
+      ctx.fillStyle = "#8a8170"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("基準期", (l + r) / 2, a.bottom - 6); ctx.restore(); }
+  },
+  afterDatasetsDraw(c, _, o) {
+    const { ctx, chartArea: a, scales: { x, y } } = c;
     ctx.save();
-    const lastX = Array(8).fill(-Infinity);  // 每一層最後一個編號的位置；事件密集時往下一層找空位
-    events.forEach((e, i) => {
+    // 基線（1 倍）
+    const by = y.getPixelForValue(1);
+    ctx.strokeStyle = "#1d2433"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(a.left, by); ctx.lineTo(a.right, by); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = "#1d2433"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+    ctx.fillText(o.baseLabel, a.right - 4, by - 3);
+    // 事件日
+    const dx = x.getPixelForValue(0);
+    ctx.strokeStyle = "#c8102e"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(dx, a.top); ctx.lineTo(dx, a.bottom); ctx.stroke();
+    ctx.fillStyle = "#c8102e"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(o.d0Label, dx + 4, a.bottom - 4);
+    // 回到 2 倍（●）、回到基線（■）
+    for (const p of o.points || []) {
+      if (!Number.isFinite(p.x)) continue;
+      const px = x.getPixelForValue(p.x), py = y.getPixelForValue(p.level);
+      ctx.fillStyle = "#1d2433"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath();
+      p.level === 1 ? ctx.rect(px - 5, py - 5, 10, 10) : ctx.arc(px, py, 5.5, 0, 2 * Math.PI);
+      ctx.fill(); ctx.stroke();
+    }
+    // 事件：虛線＋編號（相鄰的往下一層錯開）
+    const rows = Array(o.rows || 4).fill(-Infinity);
+    for (const e of o.events || []) {
       const px = x.getPixelForValue(e.x);
-      if (px < a.left || px > a.right) return;
-      const row = lastX.findIndex(v => px - v >= 18), py = a.top + 9 + Math.max(row, 0) * 18;
-      ctx.strokeStyle = "rgba(200,16,46,.35)"; ctx.setLineDash([3, 4]);
-      ctx.beginPath(); ctx.moveTo(px, row < 0 ? a.top : py); ctx.lineTo(px, a.bottom); ctx.stroke();
-      if (row < 0) return;  // 8 層都滿了：只畫線，編號仍在下方清單
-      lastX[row] = px;
-      ctx.setLineDash([]); ctx.fillStyle = "#c8102e";
-      ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
+      if (px < a.left || px > a.right) continue;
+      const row = rows.findIndex(v => px - v >= 18), py = a.top + 9 + Math.max(row, 0) * 18;
+      ctx.strokeStyle = e.color + "66"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(px, row < 0 ? a.top : py); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+      if (row < 0) continue;
+      rows[row] = px;
+      ctx.fillStyle = e.color; ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(i + 1, px, py);
-    });
+      ctx.fillText(e.n, px, py);
+    }
     ctx.restore();
   },
 };
+Chart.register(marks);
 
-function renderEvents(ev) {
-  const d0 = $("d0").value, d0t = new Date(d0 + "T00:00:00Z"), span = +$("span").value;
-  events = ev && ev.d0 === d0 ? ev.events.map(e => ({ ...e, x: Math.round((new Date(e.date + "T00:00:00Z") - d0t) / DAY) }))
-    .filter(e => e.x >= -180 && e.x <= span) : [];
-  $("events").replaceChildren(...events.map(e => {
-    const li = document.createElement("li"), t = document.createElement("time");
-    t.textContent = e.date; li.append(t, e.label); return li;
-  }));
+let results = [], charts = [], allEvents = null;
+const eventsP = fetch("events.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+
+// 只有查詢的事件日與事件清單相同時才標事件
+function eventsFor(who, d0, span) {
+  if (!allEvents || allEvents.d0 !== iso(d0)) return [];
+  return allEvents.events.filter(e => (e.who || [TEAM]).includes(who))  // 沒標 who 的舊資料當作國家隊事件
+    .map(e => ({ ...e, x: Math.round((new Date(e.date + "T00:00:00Z") - d0) / DAY) }))
+    .filter(e => e.x >= -180 && e.x <= span);
 }
 
-function draw() {
-  const smooth = $("smooth").checked;
-  const sets = results.filter(r => r.m && r.m.base).map((r, i) => {
-    const x = r.series.map(p => p.views / r.m.base);
-    return {
-      label: nameOf(r.article), borderColor: color(i), backgroundColor: color(i),
-      borderWidth: 1.6, pointRadius: 0, tension: 0,
-      data: r.series.map((p, j) => ({
-        x: Math.round((p.date - r.d0) / DAY),
-        y: smooth ? mean(x.slice(Math.max(0, j - 3), j + 4)) : x[j],
-      })).filter(p => p.y > 0),
-    };
-  });
-  const xs = sets.flatMap(s => s.data.map(p => p.x));
-  sets.push({ label: "1 倍基準", data: [{ x: Math.min(...xs), y: 1 }, { x: Math.max(...xs), y: 1 }],
-    borderColor: "#98a2b3", borderDash: [6, 4], borderWidth: 1, pointRadius: 0 });
-  chart?.destroy();
-  chart = new Chart($("chart"), {
-    type: "line", data: { datasets: sets }, plugins: [eventLines],
+function eventList(list, events, emptyText) {
+  list.replaceChildren(...(events.length ? events.map(e => el("li", {},
+    el("span", { className: "dot", style: `background:${e.color}`, textContent: e.n }),
+    el("time", { textContent: e.date }), e.label)) : [el("li", { className: "none", textContent: emptyText })]));
+}
+
+function lineChart(canvas, datasets, opts, yMax) {
+  const d0Label = iso(results[0].d0) === "2024-11-24" ? "奪冠日" : "事件日";
+  return new Chart(canvas, {
+    type: "line", data: { datasets },
     options: {
-      layout: { padding: { top: events.length ? 8 : 0 } },
       maintainAspectRatio: false, animation: false, parsing: false,
       interaction: { mode: "nearest", axis: "x", intersect: false },
+      layout: { padding: { top: opts.events?.length ? 6 : 0 } },
       scales: {
-        x: { type: "linear", title: { display: true, text: "距事件日天數（0 = 事件日）" } },
-        y: { type: "logarithmic", title: { display: true, text: "是平常的幾倍" },
-             ticks: { callback: v => [0.1, 1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : "" } },
+        x: { type: "linear", min: -180, max: opts.span, title: { display: !opts.small, text: "距事件日天數（0 = 事件日）" },
+             ticks: { callback: v => v % 90 === 0 ? v : "", font: { size: opts.small ? 10 : 12 } } },
+        y: { type: "logarithmic", min: 0.1, max: yMax, title: { display: !opts.small, text: "是平常的幾倍" },
+             ticks: { callback: v => [0.1, 1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : "", font: { size: opts.small ? 10 : 12 } } },
       },
       plugins: {
-        legend: { labels: { filter: i => i.text !== "1 倍基準", boxWidth: 14 } },
-        tooltip: { callbacks: { title: i => `第 ${i[0].parsed.x} 天`, label: i => `${i.dataset.label}：${fmt(i.parsed.y)} 倍` } },
+        legend: { display: !opts.small, labels: { boxWidth: 14, filter: i => !i.text.startsWith("_") } },
+        tooltip: { filter: i => !i.dataset.label.startsWith("_"), callbacks: {
+          title: i => { const d = i[0].parsed.x; return `第 ${d} 天（${iso(new Date(+results[0].d0 + d * DAY))}）`; },
+          label: i => `${i.dataset.label}：${xfmt(i.parsed.y)}` } },
+        marks: { ...opts, d0Label },
       },
     },
   });
 }
 
-function td(text, cls) { const c = document.createElement("td"); c.textContent = text; if (cls) c.className = cls; return c; }
+function draw() {
+  charts.forEach(c => c.destroy()); charts = [];
+  const smooth = $("smooth").checked, ok = results.filter(r => r.m && r.m.base);
+  const span = +$("span").value, d0 = results[0]?.d0;
+  const xs = r => r.series.map(p => Math.round((p.date - r.d0) / DAY));
+  const multiples = r => { const v = r.series.map(p => p.views / r.m.base); return smooth ? roll7(v) : v; };
+  const pts = (x, y) => x.map((d, j) => ({ x: d, y: y[j] })).filter(p => p.y > 0);
+  const yMax = 10 ** Math.max(1, Math.ceil(Math.log10(Math.max(...ok.flatMap(multiples), 10))));
 
-function renderTable(lang) {
-  const tb = $("tbody"); tb.replaceChildren();
-  for (const r of results) {
-    const tr = document.createElement("tr");
-    const name = document.createElement("td"), a = document.createElement("a");
-    a.href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(r.article.replaceAll(" ", "_"))}`;
-    a.target = "_blank"; a.rel = "noopener"; a.textContent = nameOf(r.article); name.append(a); tr.append(name);
-    if (r.error) { const c = td(r.error, "err"); c.colSpan = 8; tr.append(c); tb.append(tr); continue; }
-    const m = r.m, okFit = m.r2 >= 0.7;
-    tr.append(td(fmt(m.base, 0)), td(m.peakDate), td(fmt(m.peakViews, 0)),
-      td(m.base ? `${fmt(m.peakX, 0)}×` : "基準為 0", m.base ? "" : "bad"),
-      td(okFit ? fmt(m.half) : "擬合不佳", okFit ? "" : "bad"), td(fmt(m.r2, 2)),
-      td(Number.isFinite(m.back) ? fmt(m.back, 0) : "未回落", Number.isFinite(m.back) ? "" : "bad"),
-      td(Number.isFinite(m.newBaseX) ? `${fmt(m.newBaseX)}×` : "—"));
-    tb.append(tr);
+  // 總覽：所有條目的中位數（粗線）＋各條目（灰細線）；只標國家隊與中職事件
+  const team = eventsFor(TEAM, d0, span), league = eventsFor(LEAGUE, d0, span);
+  let n = 0;
+  const ovEvents = [...team.map(e => ({ ...e, color: COLOR[TEAM] })), ...league.map(e => ({ ...e, color: COLOR[LEAGUE] }))]
+    .sort((a, b) => a.x - b.x).map(e => ({ ...e, n: ++n }));
+  eventList($("evTeam"), ovEvents.filter(e => e.color === COLOR[TEAM]), "（這個事件日沒有記錄國家隊事件）");
+  eventList($("evLeague"), ovEvents.filter(e => e.color === COLOR[LEAGUE]), "（這個事件日沒有記錄中職事件）");
+  if (ok.length) {
+    const x = xs(ok[0]);
+    const raw = x.map((_, j) => median(ok.map(r => r.series[j].views / r.m.base)));
+    const med = smooth ? roll7(raw) : raw;
+    const pi = raw.indexOf(Math.max(...raw.filter((_, j) => x[j] >= -14 && x[j] <= 30)));
+    const one = ok.length === 1;
+    $("ovTitle").textContent = one ? `總覽：${nameOf(ok[0].article)}` : `總覽：${ok.length} 個條目的中位數`;
+    const sets = one ? [] : ok.map(r => ({ label: "_" + r.article, data: pts(x, multiples(r)), borderColor: "#cfd4dc", borderWidth: 1, pointRadius: 0 }));
+    sets.push({ label: one ? nameOf(ok[0].article) : "中位數", data: pts(x, med), borderColor: "#1d2433", borderWidth: 2.6, pointRadius: 0 });
+    const medBase = median(ok.map(r => r.m.base));
+    charts.push(lineChart($("chart"), sets, {
+      span, events: ovEvents, rows: 6, baseLabel: `基線 1 倍（平常每天約 ${fmt(medBase, 0)} 次瀏覽${one ? "" : "，中位數"}）`,
+      points: [{ x: x[pi] + daysBack(raw, pi, 2), level: 2 }, { x: x[pi] + daysBack(raw, pi, 1), level: 1 }],
+    }, yMax));
   }
-  renderCards();
+
+  // 各球員：一人一張小圖，只標自己的事件
+  const box = $("players"); box.replaceChildren();
+  for (const r of [...ok].sort((a, b) => (b.m.newBaseX || 0) - (a.m.newBaseX || 0))) {
+    const name = nameOf(r.article), m = r.m;
+    const own = eventsFor(name, r.d0, span).map((e, i) => ({ ...e, color: COLOR.player, n: i + 1 }));
+    const [vt, vc] = verdict(m.newBaseX);
+    const backTxt = v => Number.isFinite(v) ? `第 ${v} 天` : "未回到";
+    const canvas = el("canvas", { role: "img", ariaLabel: `${name} 的關注度變化，標出基線、事件日與個人事件` });
+    const list = el("ul", { className: "evlist" });
+    box.append(el("article", { className: "pp" },
+      el("div", { className: "top" }, el("h3", { textContent: name }), el("span", { className: `verdict ${vc}`, textContent: vt })),
+      el("div", { className: "nums" },
+        ...[["基線（平常每天）", `${fmt(m.base, 0)} 次`], ["最高峰", xfmt(m.peakX)], ["回到 2 倍", backTxt(m.back)],
+            ["回到基線", backTxt(m.back1)], ["半年～一年後", xfmt(m.newBaseX)]]
+          .map(([k, v]) => el("div", {}, k, el("b", { textContent: v })))),
+      el("div", { className: "mini" }, canvas), list));
+    eventList(list, own, "（沒有記錄的個人事件）");
+    charts.push(lineChart(canvas, [{ label: name, data: pts(xs(r), multiples(r)), borderColor: "#1d2433", borderWidth: 1.8, pointRadius: 0 }], {
+      span, small: true, events: own, rows: 3, baseLabel: `基線＝每天 ${fmt(m.base, 0)} 次`,
+      points: [{ x: m.peakDay + m.back, level: 2 }, { x: m.peakDay + m.back1, level: 1 }],
+    }, yMax));
+  }
+  for (const r of results.filter(r => r.error || (r.m && !r.m.base)))
+    box.append(el("article", { className: "pp err", textContent: `${nameOf(r.article)}：${r.error || "事件前幾乎沒人看，無法算倍數"}` }));
+  renderLead(ok);
 }
 
-const x = v => Number.isFinite(v) ? `${fmt(v, v >= 10 ? 0 : 1)} 倍` : "—";
 function verdict(v) {
   if (!Number.isFinite(v)) return ["資料不足", "v-same"];
   if (v >= 2) return ["熱度留下來了", "v-hot"];
@@ -311,49 +399,39 @@ function verdict(v) {
   return ["比事件前還冷", "v-cold"];
 }
 
-function renderCards() {
-  const ok = results.filter(r => r.m && r.m.base);
-  const box = $("cards"); box.replaceChildren();
-  // 卡片依「半年～一年後」由高到低排，最能看出誰留下來
-  for (const r of [...ok].sort((a, b) => (b.m.newBaseX || 0) - (a.m.newBaseX || 0))) {
-    const c = document.createElement("div"); c.className = "pc";
-    const h = document.createElement("h3"); h.textContent = nameOf(r.article);
-    const steps = document.createElement("div"); steps.className = "steps";
-    for (const [k, v] of [["最高峰那天", r.m.peakX], ["一個月後", r.m.monthX], ["半年～一年後", r.m.newBaseX]]) {
-      const s = document.createElement("span"); s.textContent = k;
-      const b = document.createElement("b"); b.textContent = x(v);
-      steps.append(s, b);
-    }
-    const [t, cls] = verdict(r.m.newBaseX);
-    const v = document.createElement("span"); v.className = `verdict ${cls}`; v.textContent = t;
-    c.append(h, steps, v); box.append(c);
-  }
-  for (const r of results.filter(r => r.error || (r.m && !r.m.base))) {
-    const c = document.createElement("div"); c.className = "pc err";
-    c.textContent = `${nameOf(r.article)}：${r.error || "事件前幾乎沒人看，無法算倍數"}`;
-    box.append(c);
-  }
-  const lead = $("lead");
-  if (!ok.length) { lead.textContent = ""; return; }
+function renderLead(ok) {
+  if (!ok.length) { $("lead").textContent = ""; return; }
   const med = k => median(ok.map(r => r.m[k]).filter(Number.isFinite));
   const stay = ok.filter(r => r.m.newBaseX >= 1.2).length;
-  const drop = 1 - med("monthX") / med("peakX");
-  lead.replaceChildren(
-    "一句話：熱度在事件當天爆發，一般是平常的 ", Object.assign(document.createElement("b"), { textContent: x(med("peakX")) }),
-    `；一個月後就掉了${drop > 0.99 ? "超過 99" : ` ${fmt(drop * 100, 0)}`}%，剩平常的 `, Object.assign(document.createElement("b"), { textContent: x(med("monthX")) }),
-    "；半年到一年後，仍是平常的 ", Object.assign(document.createElement("b"), { textContent: x(med("newBaseX")) }),
-    `。${ok.length} 個條目中有 ${stay} 個比事件前更受關注。`);
+  const b = t => el("b", { textContent: t });
+  $("lead").replaceChildren("事件當天爆發到平常的 ", b(xfmt(med("peakX"))), "；約 ", b(`${fmt(med("back"), 0)} 天`),
+    "後回到 2 倍；半年到一年後仍是平常的 ", b(xfmt(med("newBaseX"))),
+    `。${ok.length} 個條目中有 ${stay} 個比事件前更受關注。（各條目的中位數）`);
+}
+
+function td(text, cls) { return el("td", { textContent: text, className: cls || "" }); }
+function renderTable(lang) {
+  $("tbody").replaceChildren(...results.map(r => {
+    const a = el("a", { href: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(r.article.replaceAll(" ", "_"))}`,
+      target: "_blank", rel: "noopener", textContent: nameOf(r.article) });
+    const tr = el("tr", {}, el("td", {}, a));
+    if (r.error) { const c = td(r.error, "err"); c.colSpan = 8; tr.append(c); return tr; }
+    const m = r.m, okFit = m.r2 >= 0.7, back = v => Number.isFinite(v) ? fmt(v, 0) : "未回到";
+    tr.append(td(fmt(m.base, 0)), td(m.peakDate), td(m.base ? `${fmt(m.peakX, 0)}×` : "基線為 0", m.base ? "" : "bad"),
+      td(okFit ? fmt(m.half) : "擬合不佳", okFit ? "" : "bad"), td(fmt(m.r2, 2)),
+      td(back(m.back)), td(back(m.back1)), td(Number.isFinite(m.newBaseX) ? `${fmt(m.newBaseX)}×` : "—"));
+    return tr;
+  }));
 }
 
 function downloadCsv() {
-  const head = "article,lang,d0,baseline,peak_date,peak_views,peak_x,month_x,half_life_days,r2,days_back_to_2x,new_base_x,error";
+  const head = "article,lang,d0,baseline,peak_date,peak_views,peak_x,month_x,half_life_days,r2,days_back_to_2x,days_back_to_1x,new_base_x,error";
   const q = v => `"${String(v ?? "").replaceAll('"', '""')}"`;
-  const rows = results.map(r => [r.article, r.lang, r.d0.toISOString().slice(0, 10),
-    ...(r.m ? [r.m.base, r.m.peakDate, r.m.peakViews, r.m.peakX, r.m.monthX, r.m.half, r.m.r2, r.m.back, r.m.newBaseX] : Array(9).fill("")),
+  const rows = results.map(r => [r.article, r.lang, iso(r.d0),
+    ...(r.m ? [r.m.base, r.m.peakDate, r.m.peakViews, r.m.peakX, r.m.monthX, r.m.half, r.m.r2, r.m.back, r.m.back1, r.m.newBaseX] : Array(10).fill("")),
     r.error].map(v => q(Number.isFinite(v) ? +v.toFixed(3) : v)).join(","));
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["﻿" + [head, ...rows].join("\n")], { type: "text/csv" }));
-  a.download = "champion_effect_metrics.csv"; a.click();
+  const a = el("a", { href: URL.createObjectURL(new Blob(["﻿" + [head, ...rows].join("\n")], { type: "text/csv" })), download: "champion_effect_metrics.csv" });
+  a.click();
 }
 
 async function run(e) {
@@ -361,7 +439,7 @@ async function run(e) {
   const articles = [...new Set($("articles").value.split(/[,，\n]/).map(s => s.trim()).filter(Boolean))].slice(0, 32);
   const lang = $("lang").value, d0 = new Date($("d0").value + "T00:00:00Z"), span = +$("span").value;
   if (!articles.length || isNaN(d0) || !(span >= 60 && span <= 1800)) { setStatus("請輸入條目、有效的事件日與 60～1800 的追蹤天數。", true); return; }
-  const yesterday = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() - 1));
+  const now = new Date(), yesterday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
   const start = new Date(+d0 - 180 * DAY), end = new Date(Math.min(+d0 + span * DAY, +yesterday));
   if (end - d0 < 30 * DAY) { setStatus("事件日距今不足 30 天，資料還不夠分析。", true); return; }
   history.replaceState(null, "", `?${new URLSearchParams({ a: articles.join(","), lang, d0: $("d0").value, span })}`);
@@ -373,16 +451,18 @@ async function run(e) {
     if (i < articles.length - 1) await sleep(250);  // Wikimedia 對連續請求會回 429
   }
   const bad = results.filter(r => r.error).length;
-  setStatus(`完成：${results.length - bad} 個條目成功${bad ? `，${bad} 個失敗（見表格）` : ""}。資料抓取日 ${new Date().toLocaleDateString("zh-TW")}。`, bad > 0);
-  renderEvents(await eventsP); draw(); renderTable(lang);
+  setStatus(`完成：${results.length - bad} 個條目成功${bad ? `，${bad} 個失敗（見下方）` : ""}。資料抓取日 ${now.toLocaleDateString("zh-TW")}。`, bad > 0);
+  allEvents = await eventsP;
+  draw(); renderTable(lang);
   $("go").disabled = false; $("csv").disabled = !results.length;
 }
 
 function setStatus(t, err = false) { $("status").textContent = t; $("status").className = err ? "err" : ""; }
 
-// 自我檢查：合成曲線 y = 100 + 5000·e^(−t/10)，半衰期應為 10·ln2
-(() => { const f = fitDecay(Array.from({ length: 121 }, (_, t) => 100 + 5000 * Math.exp(-t / 10)));
-  console.assert(Math.abs(f.half - 10 * Math.LN2) < 0.05 * 10 * Math.LN2 && f.r2 > 0.99, "fitDecay 自我檢查失敗", f); })();
+// 自我檢查：合成曲線 y = 100 + 5000·e^(−t/10)，半衰期應為 10·ln2；回到 2 倍（≤200）應在第 40 天（同 decay.py）
+(() => { const y = Array.from({ length: 400 }, (_, t) => 100 + 5000 * Math.exp(-t / 10)), f = fitDecay(y.slice(0, 121));
+  console.assert(Math.abs(f.half - 10 * Math.LN2) < 0.05 * 10 * Math.LN2 && f.r2 > 0.99, "fitDecay 自我檢查失敗", f);
+  console.assert(daysBack(y, 0, 200) === 40, "daysBack 自我檢查失敗", daysBack(y, 0, 200)); })();
 
 $("form").addEventListener("submit", run);
 $("smooth").addEventListener("change", () => results.length && draw());
