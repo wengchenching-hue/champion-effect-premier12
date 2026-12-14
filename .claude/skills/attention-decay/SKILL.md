@@ -21,9 +21,11 @@ description: 追蹤某事件（預設 2024-11-24 中華隊 12 強奪冠）後的
 2. **抓資料**：執行
    ```powershell
    python .claude/skills/attention-decay/decay.py "陳傑憲" "林家正" --lang zh
+   python .claude/skills/attention-decay/decay.py "2023年世界棒球經典賽" --d0 2023-03-12   # 換事件日
    ```
    會把原始資料寫到 `data/raw/wiki_<lang>_<條目>_<抓取日>.csv`，並印出指標表。
-3. **檢查指標**：每個關鍵字要有 `peak_date, peak_x, half_life_days, r2, new_base_x`。
+3. **檢查指標**：每個關鍵字要有 `peak_date, peak_x, half_life_days, r2, days_back_2x, new_base_x`。
+   - `days_back_2x`＝峰值後 7 日平均第一次 ≤ 2 倍基準的天數；要算「回到基線」用 `days_back(s, peak_date, base)`。NaN 表示資料期間內沒降到。
    - `r2 < 0.7` → 報告中不要寫半衰期數字，改寫「擬合不佳」並看圖描述。
    - `baseline = 0` 或資料太少（條目在 D0 後才建立）→ 倍數無意義，改報絕對瀏覽量並註明。
 4. **出圖**：主圖用「距 D0 天數」為 x 軸、「基準倍數」為對數 y 軸，多關鍵字疊在一起，標註資料來源與抓取日期。

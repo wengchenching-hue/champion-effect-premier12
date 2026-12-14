@@ -13,6 +13,20 @@
 
 > 「平常」= 奪冠前 1～3 個月的每日維基瀏覽量。「3 倍」= 每天查他的人是奪冠前的 3 倍。「一般」= 全隊中位數。
 
+## 研究問題與報告
+| 問題 | 答案摘要 | 報告 |
+|---|---|---|
+| 主 1：奪冠前後關注度怎麼變化？ | 約 10 天升溫，奪冠當天全隊中位數是平常的 256 倍，半衰期 1.7 天 | [answers.md](reports/answers.md) |
+| 主 2：多久回到基線？ | 約 1.5 個月回到 2 倍；完全回到基線：比賽本身約 4 個月，球員與國家隊 1 年多 | [answers.md](reports/answers.md) |
+| 子 3：2025 中職觀眾有沒有上升？ | 有。排除大巨蛋、控制球場、月份、週末後 +31%（前一年 +6%） | [spillover.md](reports/spillover.md) |
+| 子 4：能不能歸因於冠軍效應？ | 時間點相符，但有其他同期因素、沒有對照組，不能說是「造成」 | [spillover.md](reports/spillover.md) |
+| 對照事件 | 12 強奪冠回到 2 倍要 32～46 天，其他棒球國際賽是 4～20 天 | [controls.md](reports/controls.md) |
+| Google Trends 可重現性 | 需在不同日期手動下載兩次，用程式比對 | [trends_howto.md](reports/trends_howto.md) |
+| 一頁行銷情報摘要 | — | [brief.md](reports/brief.md) |
+
+![奪冠前後的關注度](reports/fig_main.png)
+![中職觀眾](reports/fig_cpbl.png)
+
 ## 每個人的熱度：三個時間點（全隊 29 人，依「半年～一年後」排序）
 | 球員 | 奪冠當天 | 一個月後 | 半年～一年後 | 結果 |
 |---|---:|---:|---:|---|
@@ -79,7 +93,11 @@
 | 路徑 | 內容 |
 |---|---|
 | `web/index.html` | 查詢網站（無後端，瀏覽器直接呼叫 Wikimedia API） |
-| `src/plot.py` | 抓資料、算指標、出圖 |
+| `src/plot.py` | 抓球員資料、算指標、出圖 |
+| `src/fig_main.py` | 主圖：搜尋熱度 vs 維基、回到基線 |
+| `src/controls.py` | 對照事件 |
+| `src/trends.py` | Google Trends 整理與兩次下載比對 |
+| `src/fetch_cpbl_games.py`、`src/cpbl.py` | 中職逐場人數與外溢分析 |
 | `.claude/skills/attention-decay/` | 指標計算（`decay.py`）與 Claude Code Skill |
 | `data/raw/` | 原始瀏覽量 CSV |
 | `reports/` | 圖表與指標 |
@@ -89,6 +107,11 @@
 ```powershell
 pip install pandas requests scipy matplotlib
 python src/plot.py
+python src/controls.py
+python src/fetch_cpbl_games.py
+python src/cpbl.py
+python src/trends.py        # 先依 reports/trends_howto.md 下載 CSV
+python src/fig_main.py
 python -m http.server 8000 --directory web
 ```
 

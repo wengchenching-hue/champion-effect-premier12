@@ -22,13 +22,16 @@
 ```
 data/raw/        # 抓下來的原始資料，永不手改；檔名：<來源>_<關鍵字>_<抓取日>.csv
 data/processed/  # 清理後、統一成 (date, source, keyword, value) 長表格
-src/fetch_*.py   # 每個資料來源一支抓取腳本
-src/analyze.py   # 峰值、半衰期、新基準計算
-src/plot.py      # 出圖（球員清單在檔案開頭 ARTICLES）
+src/plot.py      # 抓球員維基資料、出圖、metrics.csv（球員清單在檔案開頭 ARTICLES）
+src/fig_main.py  # 主圖：搜尋熱度 vs 維基兩條線，標出回到 2 倍 / 回到基線（只讀 data/raw）
+src/controls.py  # 對照事件（2023 WBC、日本奪冠、日本決賽落敗）
+src/trends.py    # 整理手動下載的 Google Trends CSV，並比較兩次下載的差異
+src/fetch_cpbl_games.py  # 中職 2023–2025 逐場進場人數（與官網年度總數核對）
+src/cpbl.py      # 中職外溢：排除大巨蛋的固定效果迴歸、每月年增率
+.claude/skills/attention-decay/decay.py  # 指標計算（fetch / metrics / days_back），含自我測試
 web/index.html   # 查詢網站（無後端）
 web/events.json  # 圖上標示的事件清單（網站與 src/plot.py 共用；新增事件只改這裡，並在 reports/why.md 附出處）
 reports/         # 結論報告與圖片
-tests/           # 對 analyze.py 的小測試
 ```
 
 ## 資料來源（優先順序）
