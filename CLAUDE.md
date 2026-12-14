@@ -60,7 +60,7 @@ reports/         # 結論報告與圖片
 ```powershell
 pip install pandas requests matplotlib scipy pytest
 python src/plot.py                                   # 抓資料 + 出圖 + metrics.csv
-python -m http.server 8000 --directory web           # 開查詢網站 → http://localhost:8000
+python -m http.server 8000                           # 開網站（從根目錄，結論頁才讀得到 reports/ 的圖）→ http://localhost:8000
 ```
 
 ## 不要做

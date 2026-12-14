@@ -12,6 +12,10 @@
   header { background:var(--blue); color:#fff; padding:28px 32px 22px; }
   header h1 { margin:0 0 6px; font-size:28px; }
   header p { margin:0; opacity:.85; }
+  nav { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+  nav a { color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:20px; padding:3px 14px; font-size:14px; text-decoration:none; }
+  nav a:hover, nav a:focus-visible { background:rgba(255,255,255,.15); }
+  nav a[aria-current] { background:#fff; color:var(--blue); font-weight:bold; }
   main { max-width:1200px; margin:0 auto; padding:24px 32px 48px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
   label { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); }
@@ -60,6 +64,12 @@
 <header>
   <h1>冠軍效應有多長？</h1>
   <p>輸入任何 Wikipedia 條目與事件日，查詢事件後的關注度多快退燒、退到哪裡。</p>
+  <nav aria-label="網站導覽">
+    <a href="index.html" aria-current="page">查詢系統</a>
+    <a href="report.html">研究結論</a>
+    <a href="slides.html">簡報</a>
+    <a href="https://github.com/wengchenching-hue/champion-effect-premier12">GitHub 原始碼與資料</a>
+  </nav>
 </header>
 <main>
   <form id="form" class="card">

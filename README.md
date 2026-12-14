@@ -112,7 +112,7 @@ python src/fetch_cpbl_games.py
 python src/cpbl.py
 python src/trends.py        # 先依 reports/trends_howto.md 下載 CSV
 python src/fig_main.py
-python -m http.server 8000 --directory web
+python -m http.server 8000      # 再開 http://localhost:8000
 ```
 
 資料來源：[Wikimedia Pageviews API](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/)

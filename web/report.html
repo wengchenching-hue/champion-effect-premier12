@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究結論｜冠軍效應有多長？</title>
+<style>
+  :root { --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --accent:#c8102e; --blue:#1f4e9c; --bg:#f7f8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; color:var(--ink); background:var(--bg); line-height:1.75; }
+  header { background:var(--blue); color:#fff; padding:28px 32px 22px; }
+  header h1 { margin:0 0 6px; font-size:28px; }
+  header p { margin:0; opacity:.85; }
+  nav { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+  nav a { color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:20px; padding:3px 14px; font-size:14px; text-decoration:none; }
+  nav a:hover, nav a:focus-visible { background:rgba(255,255,255,.15); }
+  nav a[aria-current] { background:#fff; color:var(--blue); font-weight:bold; }
+  main { max-width:1100px; margin:0 auto; padding:24px 32px 48px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin-bottom:20px; }
+  h2 { margin:0 0 4px; font-size:21px; }
+  .q { color:var(--accent); font-weight:bold; font-size:14px; letter-spacing:1px; }
+  .answer { font-size:18px; margin:8px 0 14px; padding:10px 14px; background:#fdf1f3; border-left:4px solid var(--accent); border-radius:4px; }
+  figure { margin:14px 0; }
+  figure img { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+  figcaption { font-size:13px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:15px; margin:10px 0; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--muted); font-weight:normal; background:#fafbfc; }
+  td.n { font-weight:bold; white-space:nowrap; }
+  .table-wrap { overflow-x:auto; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin:12px 0; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .stat b { display:block; font-size:28px; color:var(--accent); line-height:1.2; }
+  .stat span { font-size:13px; color:var(--muted); }
+  .pending { color:var(--muted); font-style:italic; }
+  ul { padding-left:22px; margin:6px 0; }
+  a { color:var(--blue); }
+  footer { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>冠軍效應有多長？研究結論</h1>
+  <p>2024 年 11 月 24 日中華隊在 12 強賽奪冠：關注度多快退燒、多久回到基線、有沒有帶動中職進場？</p>
+  <nav aria-label="網站導覽">
+    <a href="index.html">查詢系統</a>
+    <a href="report.html" aria-current="page">研究結論</a>
+    <a href="slides.html">簡報</a>
+    <a href="https://github.com/wengchenching-hue/champion-effect-premier12">GitHub 原始碼與資料</a>
+  </nav>
+</header>
+<main>
+
+  <section class="card">
+    <h2>一句話</h2>
+    <p class="answer">全民熱潮約 <b>1.5 個月</b>就結束，球員知名度維持約 <b>1 年</b>。2025 年中職原有球場的觀眾多了約三成，時間點與奪冠相符，但不能說是奪冠「造成」的。</p>
+    <div class="stats">
+      <div class="stat"><b>256 倍</b><span>奪冠當天，全隊每日關注度的中位數（平常 = 1 倍）</span></div>
+      <div class="stat"><b>1.7 天</b><span>熱度半衰期：從最高點掉一半</span></div>
+      <div class="stat"><b>第 49 天</b><span>回到 2 倍基準（2025-01-12）</span></div>
+      <div class="stat"><b>第 374 天</b><span>回到基線（2025-12-03）</span></div>
+      <div class="stat"><b>+31%</b><span>2025 中職非大巨蛋球場平均每場，控制球場、月份、週末後（前一年 +6%）</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="q1">
+    <p class="q">主問題 1</p>
+    <h2>奪冠前後，搜尋熱度與維基百科瀏覽量怎麼變化？</h2>
+    <p class="answer">約 10 天內升溫，奪冠當天衝到平常的 256 倍，一兩天就少一半；之後在 2～3 倍維持大半年。</p>
+    <figure>
+      <img src="../reports/fig_main.png" alt="折線圖：12 強球員維基瀏覽量（平常的倍數，對數軸）。奪冠當天最高，第 49 天降回 2 倍基準，第 374 天回到基線。">
+      <figcaption>● 回到 2 倍基準、■ 回到基線。基線 = 奪冠前 2024-08-26～10-25 每日的中位數。</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <tr><th>圖上的線</th><th>量什麼</th><th>特性</th></tr>
+      <tr><td class="n">維基百科瀏覽量</td><td>每天有多少人打開球員的條目。取全隊 28 名球員＋總教練各自倍數的中位數。</td><td>精確計數、排除機器人；代表想深入了解「這個人是誰」的人</td></tr>
+      <tr><td class="n">Google 搜尋熱度</td><td>有多少人搜尋「棒球」（台灣）</td><td>Google 抽樣後的 0–100 相對指數，每次下載可能略有不同；<span class="pending">需手動下載 CSV 後才會出現在圖上</span></td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>階段</th><th>時間</th><th>關注度（平常的幾倍）</th></tr>
+      <tr><td class="n">① 平常</td><td>2024-08-26 ～ 10-25</td><td>1 倍（基線：球員平常每天約 46 次瀏覽）</td></tr>
+      <tr><td class="n">② 升溫</td><td>11-13 首戰勝韓國起</td><td>升到數十倍</td></tr>
+      <tr><td class="n">③ 爆發</td><td>11-24 奪冠當天</td><td>全隊中位數 256 倍；每個人自己最高點的中位數是 497 倍</td></tr>
+      <tr><td class="n">④ 急退</td><td>奪冠後 1～2 天</td><td>半衰期 1.7 天；一個月後 3.8 倍</td></tr>
+      <tr><td class="n">⑤ 回溫與長尾</td><td>2025-02 經典賽資格賽起</td><td>再升到約 5 倍；半年到一年後 1.8 倍</td></tr>
+    </table></div>
+  </section>
+
+  <section class="card" id="q2">
+    <p class="q">主問題 2</p>
+    <h2>多久回到基線？</h2>
+    <p class="answer">約 <b>1.5 個月</b>回到 2 倍（熱潮結束）。完全回到基線：比賽本身約 4 個月，球員與國家隊要 1 年多。</p>
+    <div class="table-wrap"><table>
+      <tr><th>量的是什麼</th><th>基線（平常每天）</th><th>峰值</th><th>回到 2 倍</th><th>回到基線</th></tr>
+      <tr><td class="n">球員（29 人中位數）</td><td>約 46 次</td><td>256 倍</td><td>第 49 天（2025-01-12）</td><td>第 374 天（2025-12-03）</td></tr>
+      <tr><td class="n">比賽本身（賽事條目）</td><td>636 次</td><td>477 倍</td><td>第 32 天（2024-12-26）</td><td>第 118 天（2025-03-22）</td></tr>
+      <tr><td class="n">國家隊（中華成棒隊條目）</td><td>96 次</td><td>433 倍</td><td>第 46 天（2025-01-09）</td><td>第 391 天（2025-12-20）</td></tr>
+      <tr><td class="n">Google 搜尋「棒球」</td><td colspan="4" class="pending">待手動下載 Google Trends CSV</td></tr>
+    </table></div>
+    <ul>
+      <li><b>回到 2 倍</b>：峰值後 7 日平均第一次 ≤ 平常的 2 倍；<b>回到基線</b>：第一次 ≤ 平常（1 倍）。</li>
+      <li>跟其他事件比：2023 年台中主辦的經典賽 17～19 天就回到 2 倍，日本 2023 年經典賽奪冠是 11～20 天。這次撐得最久。</li>
+      <li>注意：基線是在 8～10 月球季中量的，第 374、391 天落在 12 月休賽季，「回到基線」有一部分是季節造成的。</li>
+    </ul>
+    <figure>
+      <img src="../reports/fig_controls.png" alt="對照事件折線圖：12 強中華隊奪冠的賽事與國家隊頁面，回落速度都比 2023 WBC 與日本的事件慢。">
+      <figcaption>對照事件：同一套方法量 2023 WBC（台中主辦、日本奪冠）與 12 強日本決賽落敗。</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" id="q3">
+    <p class="q">子問題 3</p>
+    <h2>隔年（2025）中職的觀眾人數有沒有跟著上升？</h2>
+    <p class="answer">有，而且不是大巨蛋造成的：原有球場 2025 年全面成長約三成，大巨蛋本身每場反而少了 3%。</p>
+    <figure>
+      <img src="../reports/fig_cpbl.png" alt="四格圖：全聯盟平均每場 2025 年 10,373 人，比基線 2024 年 7,684 人多 35%；各球場 2025 年比 2024 年多 10% 到 49%，大巨蛋少 3%；非大巨蛋每月年增率 24% 到 49%；控制後 2025 年比 2024 年多 31%。">
+      <figcaption>基線 = 奪冠前最後一個球季（2024）。逐場資料 1,020 場，三季總數與官網一致。</figcaption>
+    </figure>
+    <ul>
+      <li>全聯盟平均每場 7,684 → <b>10,373 人（+35%）</b>，首度破萬。</li>
+      <li>排除大巨蛋，並控制球場、月份、週末：2024 年只比 2023 年多 <b>6%</b>，2025 年比 2024 年多 <b>31%</b>（95% 區間 26～37%）。</li>
+      <li>洲際 +49%、台南 +41%、天母 +35%、新莊 +33%、桃園 +24%、澄清湖 +10%；4 到 10 月每個月都比前一年多 24～49%。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="q4">
+    <p class="q">子問題 4</p>
+    <h2>如果上升，能不能歸因於冠軍效應？</h2>
+    <p class="answer">時間點<b>相符</b>，但<b>不能說是「造成」</b>：同時期還有其他因素，也沒有對照組。</p>
+    <div class="table-wrap"><table>
+      <tr><th>支持的證據</th><th>不支持的證據，或其他解釋</th></tr>
+      <tr><td>原有球場前一年只多 6%，奪冠後的球季突然全面跳升約三成，不是原本的趨勢</td>
+          <td>線上關注一個多月就退燒，進場人數卻整季維持高成長，10 月反而最高</td></tr>
+      <tr><td>6 座主要球場、每個月都上升，不是單一球隊或活動造成的</td>
+          <td>中職維基條目的瀏覽量，2024 年就成長 55%，2025 年只再多 14%</td></tr>
+      <tr><td></td><td>大巨蛋場次 38 → 66 場、知名歌手與主題活動、龍象大戰（中央社）</td></tr>
+      <tr><td></td><td>只有前後比較，沒有「沒有奪冠」的對照組</td></tr>
+    </table></div>
+    <p>比較合理的說法：奪冠<b>可能</b>是讓新觀眾第一次進場的契機之一。若要更接近因果，可以做差異中的差異（比較有 12 強球員先發和沒有的比賽）、對照日職與韓職，或做觀眾問卷。</p>
+  </section>
+
+  <section class="card">
+    <h2>給行銷的建議</h2>
+    <ul>
+      <li><b>72 小時黃金期</b>：半衰期不到 2 天，賽後的素材和投放要預先準備好。</li>
+      <li><b>押人，不押賽事</b>：一年後賽事頁面只剩平常的 0.5 倍，球員還有 1.8 倍；林家正一年後仍是平常的 7.2 倍。</li>
+      <li><b>跟著下一場國家隊比賽走</b>：經典賽資格賽、東京經典賽都讓全隊熱度再升一次，是最可預期的回溫時間點。</li>
+      <li><b>休賽季（12～2 月）最冷</b>：活動要避開，或用國家隊集訓等話題補足。</li>
+    </ul>
+  </section>
+
+  <footer class="card">
+    <strong>資料與方法</strong><br>
+    維基瀏覽量：Wikimedia Pageviews API（使用者流量，2026-12-14 抓取）。中職人數：中華職棒官網「球迷成長數」；逐場人數：zxc22.idv.tw（整理自官方成績，三季總數與官網一致）；大巨蛋與行銷資訊：中央社 2025-10-09。<br>
+    基線 = 事件前 90～30 天每日中位數；半衰期 = 峰值後 120 天擬合 y = b + A·e<sup>−t/τ</sup> 的 τ·ln2（R² &lt; 0.7 不列）。<br>
+    限制：維基瀏覽量只代表一部分網路關注；奪冠前冷門的人倍數容易被放大；事件與高峰的對應是解釋，不是因果。
+    完整報告：<a href="https://github.com/wengchenching-hue/champion-effect-premier12/blob/main/reports/answers.md">answers.md</a>、
+    <a href="https://github.com/wengchenching-hue/champion-effect-premier12/blob/main/reports/spillover.md">spillover.md</a>、
+    <a href="https://github.com/wengchenching-hue/champion-effect-premier12/blob/main/reports/controls.md">controls.md</a>、
+    <a href="https://github.com/wengchenching-hue/champion-effect-premier12/blob/main/reports/brief.md">一頁行銷摘要</a>
+  </footer>
+</main>
+</body>
+</html>
